@@ -1,0 +1,139 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+datasource db {
+  provider = "mysql"  // MariaDB is compatible with MySQL
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+  previewFeatures = ["driverAdapters"]
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  username  String   @unique
+  email     String   @unique
+  password  String
+  passwordResetToken  String? // To store the reset token
+  tokenExpiration     DateTime? // To store token expiration time
+  role  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  sessions  Session[]
+  productsCreated Product[] @relation("CreatedProducts")
+  productsUpdated Product[] @relation("UpdatedProducts")
+  productsBooked  Product[] @relation("BookedProducts")
+}
+
+model Session {
+  id         Int      @id @default(autoincrement())
+  userId     Int
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token      String   @unique
+  createdAt  DateTime @default(now())
+  expiresAt  DateTime
+
+  @@index([userId])
+}
+
+model Header {
+  id               Int        @id @default(autoincrement())
+  logoImage        String?
+  sloganText       String?
+  textColor        String?
+  backgroundColor  String?
+  backgroundImage  String?
+  menuId           Int?       @unique // Foreign key to Menu
+  menu             Menu?      @relation(fields: [menuId], references: [id])
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
+}
+
+model Footer {
+  id               Int        @id @default(autoincrement())
+  textColor        String?
+  backgroundColor  String?
+  backgroundImage  String?
+  facebookUrl      String?
+  instagramUrl     String?
+  twitterUrl       String?
+  linkedinUrl      String?
+  menuId           Int?       @unique // Optional field for menu selection
+  menu             Menu?      @relation(fields: [menuId], references: [id]) // Relationship to Menu
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
+}
+
+model Menu {
+  id        Int       @id @default(autoincrement())
+  label     String
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  menuItems MenuItem[]
+  headers   Header?  // Back-reference for relation
+  footers   Footer?  // Back-reference for relation
+}
+
+
+model MenuItem {
+  id        Int       @id @default(autoincrement())
+  label     String
+  link      String
+  parentId  Int?      // Foreign key for self-referencing
+  parent    MenuItem? @relation("ParentChild", fields: [parentId], references: [id]) // Self-referencing relation
+  children  MenuItem[] @relation("ParentChild") // Children of this menu item
+  menuId    Int?      // Foreign key to Menu
+  menu      Menu?     @relation(fields: [menuId], references: [id]) // Relation to Menu
+}
+
+// 1. Prisma Schema Update (schema.prisma)
+model Product {
+  id               Int            @id @default(autoincrement())
+  title             String
+  description      String?
+  shortDescription String?
+  productStatus    ProductStatus         @default(DRAFT)
+  sliderImage      String?
+  images           ProductImage[]
+  documents        ProductDocument[]
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  // User Relations
+  createdBy        Int
+  updatedBy        Int?
+  bookedBy         Int?
+
+  creator          User          @relation("CreatedProducts", fields: [createdBy], references: [id])
+  updater          User?         @relation("UpdatedProducts", fields: [updatedBy], references: [id])
+  booker           User?         @relation("BookedProducts", fields: [bookedBy], references: [id])
+}
+
+
+model ProductImage {
+  id        Int      @id @default(autoincrement())
+  url       String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  productId Int
+}
+
+model ProductDocument {
+  id        Int      @id @default(autoincrement())
+  url       String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  productId Int
+}
+
+
+enum ProductStatus {
+  DRAFT
+  CONFIRMED
+  BOOKED
+  CLOSED
+}
+

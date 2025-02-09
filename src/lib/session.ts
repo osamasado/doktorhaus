@@ -1,0 +1,74 @@
+import { cookies } from 'next/headers';
+import prisma from '@/lib/prisma';
+import crypto from 'crypto';
+
+export async function createOrUpdateSession(userId: number) {
+    const cookieStore = await cookies();
+    let token = cookieStore.get('authToken')?.value;
+    const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000); // 1 day
+
+    if (token) {
+        // Check if the token exists and is valid in the database
+        const existingSession = await prisma.session.findUnique({
+            where: { token },
+        });
+
+        if (existingSession && existingSession.expiresAt > new Date()) {
+            // Update session expiration time
+            await prisma.session.update({
+                where: { token },
+                data: { expiresAt },
+            });
+
+            // Update the cookie expiration
+            cookieStore.set('authToken', token, {
+                httpOnly: true,
+                secure: true,
+                expires: expiresAt,
+                sameSite: 'lax',
+                path: '/',
+            });
+
+            return;
+        }
+    }
+
+    // If no valid session exists, create a new one
+    token = crypto.randomBytes(32).toString('hex');
+
+    // Create a new session in the database
+    await prisma.session.create({
+        data: {
+            userId,
+            token,
+            expiresAt,
+        },
+    });
+
+    // Store the new session token in cookies
+    cookieStore.set('authToken', token, {
+        httpOnly: true,
+        secure: true,
+        expires: expiresAt,
+        sameSite: 'lax',
+        path: '/',
+    });
+}
+
+export async function deleteSession() {
+    const cookieStore = await cookies();
+    const token = cookieStore.get('authToken')?.value;
+
+    // Delete the session token from cookies
+    cookieStore.delete('authToken');
+
+    if (token) {
+        // Remove the session from the database
+        await prisma.session.delete({ where: { token } });
+    }
+}
+
+export async function getSession() {
+    const cookieStore = await cookies();
+    return cookieStore.get('authToken')?.value;
+}
