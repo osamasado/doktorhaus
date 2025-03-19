@@ -19,9 +19,9 @@ export async function GET() {
 // POST /api/menus
 export async function POST(request: Request) {
     try {
-        const { label } = await request.json(); // Removed headerId
+        const { label } = await request.json();
         const newMenu = await prisma.menu.create({
-            data: { label }, // Removed headerId
+            data: { label },
         });
         return NextResponse.json(newMenu, { status: 201 });
     } catch (error) {

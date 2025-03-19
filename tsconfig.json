@@ -23,6 +23,7 @@
       "@/*": ["./*"],
       "@/styles/*": ["styles/*"],
       "@/components/*": ["components/*"],
+      "@/admin-components/*": ["app/admin/components/*"], // For admin components
       "@/lib/*": ["lib/*"]
     }
   },

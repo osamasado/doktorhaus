@@ -5,7 +5,7 @@ import React, { useEffect, useState } from "react";
 interface MenuItem {
     id: number;
     label: string;
-    url: string;
+    link: string;
 }
 
 interface HeaderProps {
@@ -77,7 +77,7 @@ const Header: React.FC<HeaderProps> = ({
                         <ul className="flex space-x-4">
                             {menuItems.map((item) => (
                                 <li key={item.id}>
-                                    <a href={item.url} className="hover:underline">
+                                    <a href={item.link} className="hover:underline">
                                         {item.label}
                                     </a>
                                 </li>

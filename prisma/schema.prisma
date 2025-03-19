@@ -137,3 +137,24 @@ enum ProductStatus {
   CLOSED
 }
 
+model Page {
+  id          Int         @id @default(autoincrement())
+  title       String
+  description String?
+  sections    Section[]
+  link        String?     // New column
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+}
+
+model Section {
+  id        Int      @id @default(autoincrement())
+  title     String   @db.Text // Use @db.Text for larger text storage
+  type      String   // e.g., "text", "image", "video", "carousel"
+  content   String   @db.Text // Use @db.Text for larger text storage
+  order     Int      // Defines the order of sections in a page
+  pageId    Int
+  page      Page     @relation(fields: [pageId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

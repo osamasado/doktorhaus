@@ -3,7 +3,7 @@ import prisma from "@/lib/prisma"; // Make sure prisma client is initialized
 import { writeFile, mkdir } from "fs/promises";
 import { join } from "path";
 
-// GET all users
+// GET all Products
 export async function GET() {
     try {
         const products = await prisma.product.findMany({

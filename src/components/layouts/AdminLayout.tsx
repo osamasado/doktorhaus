@@ -1,14 +1,11 @@
 'use client'; // Ensure this is client-side code
 
 import React, { useState, useEffect } from 'react';
-import { Container, Row, Col, Nav, Breadcrumb } from 'react-bootstrap';
-import { FaTachometerAlt, FaUsers, FaBox, FaCog, FaAngleLeft, FaAngleRight, FaSignOutAlt, FaList } from 'react-icons/fa'; // Arrow Icons
-// import { TbLayoutBottombarCollapseFilled } from "react-icons/tb";
-import { TfiLayoutMediaOverlayAlt } from "react-icons/tfi";
-
+import { FaTachometerAlt, FaUsers, FaBox, FaCog, FaSignOutAlt, FaList, FaPager } from 'react-icons/fa'; // Arrow Icons
+import { TfiLayoutMediaOverlayAlt } from 'react-icons/tfi';
 import { usePathname, useRouter } from 'next/navigation'; // Use this for path in App Router
-
 import styles from '@/styles/admin.module.css';
+import { Container, Row, Col, Nav, Breadcrumb } from 'react-bootstrap';
 
 interface AdminLayoutProps {
     children: React.ReactNode;
@@ -16,7 +13,6 @@ interface AdminLayoutProps {
 }
 
 export default function AdminLayout({ children, token }: AdminLayoutProps) {
-    const [isCollapsed, setIsCollapsed] = useState(false); // Sidebar collapse state
     const [breadcrumb, setBreadcrumb] = useState<any[]>([]); // State for breadcrumb
     const [isLoggedIn] = useState(!!token); // Check if the user is logged in
     const pathname = usePathname(); // Get current path using usePathname from next/navigation
@@ -36,9 +32,6 @@ export default function AdminLayout({ children, token }: AdminLayoutProps) {
         setBreadcrumb(breadcrumbItems); // Set breadcrumb state when path changes
     }, [pathname]); // Re-run when pathname changes
 
-    // Toggle sidebar collapse
-    const toggleSidebar = () => setIsCollapsed((prevState) => !prevState);
-
     // Handle logout
     const handleLogout = async () => {
         try {
@@ -47,7 +40,6 @@ export default function AdminLayout({ children, token }: AdminLayoutProps) {
                 credentials: 'include', // Include cookies in the request
             });
 
-            console.log(response.ok);
             if (response.ok) {
                 // Redirect to login page after successful logout
                 await router.push('/login');
@@ -60,54 +52,80 @@ export default function AdminLayout({ children, token }: AdminLayoutProps) {
     };
 
     return (
-        <Container fluid>
-            <Row>
-                {/* Sidebar */}
-                <Col
-                    xs={isCollapsed ? 1 : 2} // Sidebar takes 1 column when collapsed and 2 when expanded
-                    className={`${styles.sidebar} ${isCollapsed ? styles.collapsed : ''} bg-dark text-white vh-100`} // Apply collapsed class when needed
-                    style={{ transition: 'width 0.3s' }}
-                >
-                    {/* Logo in Sidebar */}
-                    <div className={styles.logo}>
-                        {/* You can replace this with an actual logo image */}
-                        <span>Logo</span>
-                    </div>
+        <div className="min-h-screen flex flex-col">
+            {/* Header */}
+            <header className="shadow-md p-4 bg-gray-800 text-white">
+                <div className="container mx-auto flex justify-between items-center">
+                    {/* Logo */}
+                    <div className="text-xl font-bold w-44">Logo</div>
 
+                    {/* Breadcrumb */}
+                    <nav className="flex" aria-label="Breadcrumb">
+                        <ol className="flex space-x-2">
+                            {breadcrumb.map((crumb, index) => (
+                                <li key={index} className="flex items-center">
+                                    {crumb.isLast ? (
+                                        <span className="text-gray-500">{crumb.name}</span>
+                                    ) : (
+                                        <a
+                                            href={crumb.link}
+                                            className="text-blue-500 hover:text-blue-700"
+                                        >
+                                            {crumb.name}
+                                        </a>
+                                    )}
+                                    {!crumb.isLast && <span className="mx-2 text-gray-400">/</span>}
+                                </li>
+                            ))}
+                        </ol>
+                    </nav>
+                </div>
+            </header>
+
+            {/* Main Content Area */}
+            <div className="flex flex-1">
+                {/* Sidebar */}
+                <div className="bg-gray-800 text-white w-44">
+                    {/* Sidebar Links */}
                     <Nav className="flex-column p-3">
                         {/* Sidebar Links */}
                         <Nav.Link href="/admin" className={`text-white d-flex align-items-center ${styles.navLink}`}>
                             <FaTachometerAlt className="me-2" />
-                            {!isCollapsed && <span>Dashboard</span>} {/* Only show text when expanded */}
+                            <span>Dashboard</span>
                         </Nav.Link>
                         {/* New Link for Menu Management */}
                         <Nav.Link href="/admin/menu" className={`text-white d-flex align-items-center ${styles.navLink}`}>
                             <FaList className="me-2" /> {/* Use an appropriate icon, e.g., FaList for menus */}
-                            {!isCollapsed && <span>Menus</span>}
+                            <span>Menus</span>
                         </Nav.Link>
                         {/* New Link for Header Management */}
                         <Nav.Link href="/admin/header" className={`text-white d-flex align-items-center ${styles.navLink}`}>
                             <TfiLayoutMediaOverlayAlt className="me-2 rotate-180" /> {/* Choose an appropriate icon */}
-                            {!isCollapsed && <span>Header</span>}
+                            <span>Header</span>
                         </Nav.Link>
                         {/* New Link for Footer Management */}
                         <Nav.Link href="/admin/footer" className={`text-white d-flex align-items-center ${styles.navLink}`}>
                             <TfiLayoutMediaOverlayAlt className="me-2" /> {/* Choose an appropriate icon */}
-                            {!isCollapsed && <span>Footer</span>}
+                            <span>Footer</span>
                         </Nav.Link>
                         {/* New Link for Product Management */}
                         <Nav.Link href="/admin/products" className={`text-white d-flex align-items-center ${styles.navLink}`}>
                             <FaBox className="me-2" />
-                            {!isCollapsed && <span>Products</span>}
+                            <span>Products</span>
+                        </Nav.Link>
+                        {/* New Link for Pages Management */}
+                        <Nav.Link href="/admin/pages" className={`text-white d-flex align-items-center ${styles.navLink}`}>
+                            <FaPager className="me-2" />
+                            <span>Pages</span>
                         </Nav.Link>
                         {/* New Link for Users Management */}
                         <Nav.Link href="/admin/users" className={`text-white d-flex align-items-center ${styles.navLink}`}>
                             <FaUsers className="me-2" />
-                            {!isCollapsed && <span>Users</span>}
+                            <span>Users</span>
                         </Nav.Link>
                         <Nav.Link href="/admin/settings" className={`text-white d-flex align-items-center ${styles.navLink}`}>
                             <FaCog className="me-2" />
-                            {!isCollapsed && <span>Settings</span>}
+                            <span>Settings</span>
                         </Nav.Link>
 
 
@@ -122,35 +140,17 @@ export default function AdminLayout({ children, token }: AdminLayoutProps) {
                                 style={{ cursor: 'pointer' }}
                             >
                                 <FaSignOutAlt className="me-2" />
-                                {!isCollapsed && <span>Logout</span>}
+                                <span>Logout</span>
                             </Nav.Link>
                         )}
                     </Nav>
-                </Col>
+                </div>
 
                 {/* Content Area */}
-                <Col xs={isCollapsed ? 11 : 10} className={`content p-4 ${isCollapsed ? styles.collapsed : styles.content}`}>
-                    {/* Banner for Breadcrumb */}
-                    <div className="mb-3">
-                        {breadcrumb.length > 0 && (
-                            <Breadcrumb className={styles.breadcrumbCustom}>
-                                {breadcrumb.map((crumb, index) => (
-                                    <Breadcrumb.Item
-                                        key={index}
-                                        href={crumb.isLast ? undefined : crumb.link}
-                                        active={crumb.isLast}
-                                        className={`${crumb.isLast ? styles.breadcrumbItemCustomActive : styles.breadcrumbItemCustom}`}
-                                    >
-                                        {crumb.name}
-                                    </Breadcrumb.Item>
-                                ))}
-                            </Breadcrumb>
-                        )}
-                    </div>
-
+                <div className="flex-1 p-6 bg-white">
                     {children}
-                </Col>
-            </Row>
-        </Container>
+                </div>
+            </div>
+        </div>
     );
 }

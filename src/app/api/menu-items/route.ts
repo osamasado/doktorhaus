@@ -16,3 +16,15 @@ export async function POST(request: Request) {
         );
     }
 }
+
+export async function GET() {
+    try {
+        const menus = await prisma.menuItem.findMany();
+        return NextResponse.json(menus);
+    } catch (error) {
+        return NextResponse.json(
+            { message: "Failed to fetch menu items" },
+            { status: 500 }
+        );
+    }
+}
