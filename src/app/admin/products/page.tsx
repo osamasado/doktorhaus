@@ -3,13 +3,14 @@
 import React, { useState, useEffect } from "react";
 import { Button, Modal, Form, Table } from "react-bootstrap";
 import { BsPencilSquare, BsTrash, BsPlus } from "react-icons/bs";
+import {RichTextEditor} from '@/app/admin/components';
 
 type Product = {
     id: number;
     title: string;
     description: string | null;
     shortDescription: string | null;
-    productStatus: "DRAFT" | "CONFIRMED" | "BOOKED" | "CLOSED";
+    productStatus: string;
     sliderImage: string | null;
     images: ProductImage[];
     documents: ProductDocument[];
@@ -32,8 +33,9 @@ export default function ProductsPage() {
     const [loading, setLoading] = useState<boolean>(true);
     const [showModal, setShowModal] = useState<boolean>(false);
     const [isEditMode, setIsEditMode] = useState<boolean>(false);
-    const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
-    const [error, setError] = useState<string>("");
+    const [selectedProduct, setSelectedProduct] = useState<Product | null>( null);
+    const [errors, setErrors] = useState({ title: '', shortDescription: '', description: '', status: '' });
+    const [saveError, setSaveError] = useState<string>('');
 
     const [sliderImage, setSliderImage] = useState<File | null>(null);
     const [sliderImagePreview, setSliderImagePreview] = useState<string | null>(null);
@@ -53,7 +55,7 @@ export default function ProductsPage() {
     }, []);
 
     // Handle slider image selection
-    const handleSliderImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const handleSliderImageChange = (e) => {
         const file = e.target.files?.[0];
         if (file) {
             setSliderImage(file);
@@ -73,7 +75,7 @@ export default function ProductsPage() {
         setImagesPreview(previewUrls);
     };
 
-    const handleDocumentsChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const handleDocumentsChange = (e) => {
         const files = Array.from(e.target.files); // Convert FileList to array
 
         // Generate preview URLs
@@ -88,21 +90,14 @@ export default function ProductsPage() {
     // Handle saving a product (create or update)
     const handleSaveProduct = async (event: React.FormEvent) => {
         event.preventDefault();
+        if(!validateProductForm()) {
+            return false;
+        }
 
         const formData = new FormData();
 
         // Ensure selectedProduct is never null before using it
-        const productData = selectedProduct || {
-            title: "",
-            description: "",
-            shortDescription: "",
-            productStatus: "DRAFT",
-            sliderImage: null,
-            images: [],
-            documents: [],
-            createdAt: "",
-            updatedAt: "",
-        };
+        const productData = selectedProduct;
 
         formData.append("title", productData.title || "");
         formData.append("description", productData.description || "");
@@ -127,7 +122,7 @@ export default function ProductsPage() {
 
         if (!response.ok) {
             const data = await response.json();
-            setError(data.message || "Failed to save product.");
+            setSaveError(data.message || "Failed to save product.");
         } else {
             const savedProduct = await response.json();
             console.log("Saved success:", savedProduct);
@@ -164,13 +159,24 @@ export default function ProductsPage() {
 
     // Reset the form and modal state
     const resetForm = () => {
-        setSelectedProduct(null);
+        setSelectedProduct( {
+            title: "",
+            description: "",
+            shortDescription: "",
+            productStatus: "DRAFT",
+            sliderImage: null,
+            images: [],
+            documents: [],
+            createdAt: "",
+            updatedAt: "",
+        });
         setSliderImagePreview("");
         setImagesPreview([]);
         setDocumentsPreview([]);
         setImages([]);
         setDocuments([]);
-        setError("");
+        setSaveError("");
+        setErrors({title: '', shortDescription: '', description: '', status: ''});
     };
 
     // Open modal for adding a new product
@@ -185,17 +191,63 @@ export default function ProductsPage() {
         setSelectedProduct(product);
         setIsEditMode(true);
         // Set previews for existing files
-
         if (product.sliderImage) {
             setSliderImagePreview(product.sliderImage);
         }
-        if (product.images.length > 0) {
+        if (product.images?.length > 0) {
             setImagesPreview(product.images.map((img) => ({ name: img.url.split("/").pop() || "", url: img.url })));
         }
-        if (product.documents.length > 0) {
+        if (product.documents?.length > 0) {
             setDocumentsPreview(product.documents.map((doc) => ({ name: doc.url.split("/").pop() || "", url: doc.url })));
         }
         setShowModal(true);
+    };
+
+    const handelTitleChange = (e) => {
+        const title = e.target.value;
+        setSelectedProduct((prevProduct) => ({ ...prevProduct, title: title }));
+        setErrors((prev) => ({ ...prev, title: '' }));
+    }
+    const handelShortDescriptionChange = (e) => {
+        const description = e.target.value;
+        setSelectedProduct((prevProduct) => ({ ...prevProduct, shortDescription: description }));
+        setErrors((prev) => ({ ...prev, shortDescription: '' }));
+    }
+    const handleLongDescriptionChange = (content: { value: string }) => {
+        const description = content.value;
+        setSelectedProduct((prevProduct) => ({ ...prevProduct, description: description }));
+        setErrors((prev) => ({ ...prev, description: '' }));
+    };
+    const handelStatusChange = (e) => {
+        const status = e.target.value;
+        setSelectedProduct((prevProduct) => ({ ...prevProduct, productStatus: status }));
+        setErrors((prev) => ({ ...prev, status: '' }));
+    }
+
+    const validateProductForm = () => {
+        let isValid = true;
+        const newErrors = { title: '', shortDescription: '', description: '', status: '' };
+
+        console.log(selectedProduct);
+        if (!selectedProduct.title.trim()) {
+            newErrors.title = 'Title is required.';
+            isValid = false;
+        }
+        if (!selectedProduct.shortDescription.trim()) {
+            newErrors.shortDescription = 'Short Description is required.';
+            isValid = false;
+        }
+        if (!selectedProduct.description.trim()) {
+            newErrors.description = 'Description is required.';
+            isValid = false;
+        }
+        if (!selectedProduct.productStatus) {
+            newErrors.status = 'Status is required.';
+            isValid = false;
+        }
+
+        setErrors(newErrors);
+        return isValid;
     };
 
     if (loading) return <p>Loading products...</p>;
@@ -205,12 +257,10 @@ export default function ProductsPage() {
             <h1>Manage Products</h1>
             <Button
                 variant="success"
-                className="mb-3 d-flex align-items-center justify-content-center"
-                style={{ width: "40px", height: "40px" }}
+                className="mb-3"
                 onClick={handleAddProduct}
-                title="Add New Product"
             >
-                <BsPlus size={50} style={{ fontSize: "50px" }} />
+                Add New Product
             </Button>
             <Table striped bordered hover responsive>
                 <thead>
@@ -218,17 +268,15 @@ export default function ProductsPage() {
                     <th>ID</th>
                     <th>Title</th>
                     <th>Status</th>
-                    <th>Created At</th>
                     <th>Actions</th>
                 </tr>
                 </thead>
                 <tbody>
-                {products.map((product) => (
-                    <tr key={product.id}>
-                        <td>{product.id}</td>
+                {products.map((product, index) => (
+                    <tr key={index +1}>
+                        <td>{index +1}</td>
                         <td>{product.title}</td>
                         <td>{product.productStatus}</td>
-                        <td>{new Date(product.createdAt).toLocaleDateString()}</td>
                         <td>
                             <Button
                                 variant="outline-primary"
@@ -254,12 +302,12 @@ export default function ProductsPage() {
             </Table>
 
             {/* Modal for Adding/Editing Products */}
-            <Modal show={showModal} onHide={() => setShowModal(false)} size="xl">
+            <Modal show={showModal} onHide={() => {setShowModal(false); setIsEditMode(false); setSelectedProduct(null);}} size="xl">
                 <Modal.Header closeButton>
                     <Modal.Title>{isEditMode ? "Edit Product" : "Add Product"}</Modal.Title>
                 </Modal.Header>
                 <Modal.Body>
-                    {error && <p className="text-danger">{error}</p>}
+                    {saveError && <p className="text-danger">{saveError}</p>}
                     <Form>
                         <Form.Group controlId="formName" className="mb-3">
                             <Form.Label>Title</Form.Label>
@@ -267,52 +315,20 @@ export default function ProductsPage() {
                                 type="text"
                                 placeholder="Enter product title"
                                 value={selectedProduct?.title || ""}
-                                onChange={(e) =>
-                                    setSelectedProduct((prevProduct) =>
-                                        prevProduct
-                                            ? { ...prevProduct, title: e.target.value }
-                                            : {
-                                                id: 0,
-                                                title: e.target.value,
-                                                description: "",
-                                                shortDescription: "",
-                                                productStatus: "DRAFT",
-                                                sliderImage: null,
-                                                images: [],
-                                                documents: [],
-                                                createdAt: "",
-                                                updatedAt: "",
-                                            }
-                                    )
-                                }
+                                onChange={handelTitleChange}
+                                isInvalid={!!errors.title}
                             />
+                            <Form.Control.Feedback type="invalid">
+                                {errors.title}
+                            </Form.Control.Feedback>
                         </Form.Group>
 
                         <Form.Group controlId="formDescription" className="mb-3">
                             <Form.Label>Description</Form.Label>
-                            <Form.Control
-                                as="textarea"
-                                rows={3}
-                                placeholder="Enter product description"
-                                value={selectedProduct?.description || ""}
-                                onChange={(e) =>
-                                    setSelectedProduct((prevProduct) =>
-                                        prevProduct
-                                            ? { ...prevProduct, description: e.target.value }
-                                            : {
-                                                id: 0,
-                                                title: "",
-                                                description: e.target.value,
-                                                shortDescription: "",
-                                                productStatus: "DRAFT",
-                                                sliderImage: null,
-                                                images: [],
-                                                documents: [],
-                                                createdAt: "",
-                                                updatedAt: "",
-                                            }
-                                    )
-                                }
+                            <RichTextEditor
+                                markdown={selectedProduct?.description || ''}
+                                onChange={handleLongDescriptionChange}
+                                isInvalid={!!errors.description}
                             />
                         </Form.Group>
 
@@ -323,28 +339,15 @@ export default function ProductsPage() {
                                 rows={3}
                                 placeholder="Enter product Short description"
                                 value={selectedProduct?.shortDescription || ""}
-                                onChange={(e) =>
-                                    setSelectedProduct((prevProduct) =>
-                                        prevProduct
-                                            ? { ...prevProduct, shortDescription: e.target.value }
-                                            : {
-                                                id: 0,
-                                                title: "",
-                                                description: "",
-                                                shortDescription: e.target.value,
-                                                productStatus: "DRAFT",
-                                                sliderImage: null,
-                                                images: [],
-                                                documents: [],
-                                                createdAt: "",
-                                                updatedAt: "",
-                                            }
-                                    )
-                                }
+                                onChange={handelShortDescriptionChange}
+                                isInvalid={!!errors.shortDescription}
                             />
                             <Form.Text className="text-muted">
                                 This text will be displayed in the slider.
                             </Form.Text>
+                            <Form.Control.Feedback type="invalid">
+                                {errors.shortDescription}
+                            </Form.Control.Feedback>
                         </Form.Group>
 
                         <div className="mb-3">
@@ -426,35 +429,21 @@ export default function ProductsPage() {
                             <Form.Label>Status</Form.Label>
                             <Form.Select
                                 value={selectedProduct?.productStatus || "DRAFT"}
-                                onChange={(e) =>
-                                    setSelectedProduct((prevProduct) =>
-                                        prevProduct
-                                            ? { ...prevProduct, productStatus: e.target.value as "DRAFT" | "CONFIRMED" | "BOOKED" | "CLOSED" }
-                                            :  {
-                                                id: 0,
-                                                title: "",
-                                                description: "",
-                                                shortDescription: "",
-                                                productStatus: "DRAFT",
-                                                sliderImage: null,
-                                                images: [],
-                                                documents: [],
-                                                createdAt: "",
-                                                updatedAt: "",
-                                            }
-                                    )
-                                }
+                                onChange={handelStatusChange}
+                                isInvalid={!!errors.status}
                             >
                                 <option value="DRAFT">Draft</option>
                                 <option value="CONFIRMED">Confirmed</option>
-                                <option value="BOOKED">Booked</option>
                                 <option value="CLOSED">Closed</option>
                             </Form.Select>
+                            <Form.Control.Feedback type="invalid">
+                                {errors.status}
+                            </Form.Control.Feedback>
                         </Form.Group>
                     </Form>
                 </Modal.Body>
                 <Modal.Footer>
-                    <Button variant="secondary" onClick={() => setShowModal(false)}>
+                    <Button variant="secondary" onClick={() => {setShowModal(false); setIsEditMode(false); setSelectedProduct(null);}}>
                         Close
                     </Button>
                     <Button variant="primary" onClick={handleSaveProduct}>
