@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import prisma from "@/lib/prisma"; // Make sure prisma client is initialized
+import prisma from "@/lib/prisma";
+import {Section} from "@/app/admin/types"; // Make sure prisma client is initialized
 
 // GET all pages
 export async function GET() {
@@ -18,20 +19,37 @@ export async function GET() {
 export async function POST(request: Request) {
     try {
         const { title, description, link, sections } = await request.json();
+
+        // Validate required fields
+        if (!title || !link) {
+            return NextResponse.json(
+                { error: "Title and link are required" },
+                { status: 400 }
+            );
+        }
+
+        // Process sections
+        const processedSections = sections.map((section: Section) => {
+            return {
+                title: section.title,
+                type: section.type,
+                content: section.content ? JSON.parse(JSON.stringify(section.content)) : null,
+                order: section.order,
+            };
+        });
+
         const newPage = await prisma.page.create({
             data: {
                 title,
-                description,
+                description: description || null,
                 link,
                 sections: {
-                    create: sections.map((section: any) => ({
-                        title: section.title,
-                        type: section.type,
-                        content: section.content,
-                        order: section.order,
-                    })),
+                    create: processedSections,
                 },
             },
+            include: {
+                sections: true
+            }
         });
         return NextResponse.json(newPage, { status: 201 });
     } catch (error) {

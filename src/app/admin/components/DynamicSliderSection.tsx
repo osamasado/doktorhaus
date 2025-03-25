@@ -1,18 +1,24 @@
-import React, { useState, useEffect  } from 'react';
+"use client";
+
+import React, { useState, useEffect,  useImperativeHandle, forwardRef  } from 'react';
 import { Form } from 'react-bootstrap';
 
 interface DynamicSectionProps {
     type: string;
-    source: string;
-    onChange: (content: { type: string, source: string }) => void;
+    dataSource: string;
+    onChange: (content: { type: string, dataSource: string }) => void;
 }
-interface TypeOption {
+
+interface SelectOption {
     value: string;
     label: string;
 }
-const DynamicSliderSection: React.FC<DynamicSectionProps> = ({ type: initialType, source: initialSource , onChange}) => {
-    const [selectedType, setSliderType] = useState<string>(initialType);
-    const [selectedSource, setSliderSource] = useState<string>(initialSource);
+
+const DynamicSliderSection = forwardRef(({ type: initialType, dataSource: initialSource, onChange }: DynamicSectionProps, ref) => {
+    const [type, setSliderType] = useState<string>(initialType);
+    const [dataSource, setSliderSource] = useState<string>(initialSource);
+    const [errorType, setErrorType] = useState<string>('');
+    const [errorSource, setErrorSource] = useState<string>('');
     // Update the local state if the `initialValue` prop changes
     useEffect(() => {
         setSliderType(initialType);
@@ -28,24 +34,49 @@ const DynamicSliderSection: React.FC<DynamicSectionProps> = ({ type: initialType
     const sourceOptions: SelectOption[] = [
         { value: 'PRODUCTS', label: 'Products' },
     ];
-    const handleTypeChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
-        const newSelectedValue = event.target.value;
-        setSliderType(newSelectedValue);
-        onChange({ type: newSelectedValue, source: selectedSource }); // Notify parent of changes
+    const handleTypeChange = (e) => {
+        const value = e.target.value;
+        setSliderType(value);
+        onChange({ type: value, source: dataSource }); // Notify parent of changes
+        setErrorType(''); // Clear error when the user types
     };
-    const handleSourceChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
-        const newSelectedValue = event.target.value;
-        setSliderSource(newSelectedValue);
-        onChange({ type: selectedType, source: newSelectedValue }); // Notify parent of changes
+    const handleSourceChange = (e) => {
+        const value = e.target.value;
+        setSliderSource(value);
+        onChange({ type: type, source: value }); // Notify parent of changes
+        setErrorSource(''); // Clear error when the user types
     };
+
+    // Validate the child form
+    const validateSlider = () => {
+        if (!type) {
+            setErrorType('Type is required.');
+        }
+        if (!dataSource) {
+            setErrorSource('Source is required.');
+        }
+        if (!type || !dataSource) {
+            return false;
+        }
+        setErrorType('');
+        setErrorSource('');
+        return true;
+    };
+
+    // Expose the validation function to the parent
+    useImperativeHandle(ref, () => ({
+        validateSlider,
+    }));
+
     return (
         <div>
             <Form.Group controlId="dynamicSliderType" className="mb-3">
                 <Form.Label>Slider Type</Form.Label>
                 <Form.Select
-                    value={selectedType}
+                    value={type}
                     onChange={handleTypeChange}
                     required
+                    isInvalid={!!errorType}
                 >
                     <option value="">--Select slider type--</option>
                     {typeOptions.map((option) => (
@@ -54,15 +85,19 @@ const DynamicSliderSection: React.FC<DynamicSectionProps> = ({ type: initialType
                         </option>
                     ))}
                 </Form.Select>
+                <Form.Control.Feedback type="invalid">
+                    {errorType}
+                </Form.Control.Feedback>
             </Form.Group>
             <Form.Group controlId="dynamicSliderSource" className="mb-3">
-                <Form.Label>Slider Source</Form.Label>
+                <Form.Label>Slider Data Source</Form.Label>
                 <Form.Select
-                    value={selectedSource}
+                    value={dataSource}
                     onChange={handleSourceChange}
                     required
+                    isInvalid={!!errorSource}
                 >
-                    <option value="">--Select slider type--</option>
+                    <option value="">--Select slider source--</option>
                     {sourceOptions.map((option) => (
                         <option key={option.value} value={option.value}>
                             {option.label}
@@ -70,11 +105,11 @@ const DynamicSliderSection: React.FC<DynamicSectionProps> = ({ type: initialType
                     ))}
                 </Form.Select>
                 <Form.Control.Feedback type="invalid">
-                    Please select an option.
+                    {errorSource}
                 </Form.Control.Feedback>
             </Form.Group>
         </div>
     );
-};
+});
 export default DynamicSliderSection;
 

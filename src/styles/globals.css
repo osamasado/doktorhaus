@@ -38,3 +38,7 @@ a {
 a:hover {
   text-decoration: underline;
 }
+
+.mdxeditor-popup-container {
+  z-index: 9999 !important; /* Increase z-index */
+}

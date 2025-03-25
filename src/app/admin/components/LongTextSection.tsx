@@ -1,31 +1,54 @@
 "use client";
 
-import React, {useEffect, useState} from "react";
+import React, {useEffect, useState, useImperativeHandle, forwardRef} from "react";
 import RichTextEditor from "@/admin-components/RichTextEditor";
 import { Form } from 'react-bootstrap';
 
 interface LongTextSectionProps {
-    contentValue: string;
-    onChange: (content: { value: string }) => void;
+    text: string;
+    onChange: (content: { text: string }) => void;
+    isInvalid?: boolean;
 }
-const LongTextSection: React.FC<LongTextSectionProps> = ({  contentValue: initialValue,onChange }) => {
-    const [contentValue, setContentValue] = useState<string>(initialValue);
+const LongTextSection = forwardRef(({ text: initialValue, onChange, isInvalid }: LongTextSectionProps, ref) => {
+    const [text, setText] = useState<string>(initialValue);
+    const [error, setError] = useState<string>('');
+
     useEffect(() => {
-        setContentValue(initialValue);
+        setText(initialValue);
     }, [initialValue]);
+
     const handleContentTextChange = (content: { value: string }) => {
-        setContentValue(content.value);
-        onChange({ value: content.value });
+        const value = content.value;
+        setText(value);
+        onChange({ text: value });
+        setError(false); // Clear error when the user types
     };
+
+    // Validate the child form
+    const validate = () => {
+        if (!text.trim()) {
+            setError('Text content is required.');
+            return false;
+        }
+        setError('');
+        return true;
+    };
+
+    // Expose the validation function to the parent
+    useImperativeHandle(ref, () => ({
+        validate,
+    }));
+
     return (
         <Form.Group controlId="formLongTextSection" className="mb-3">
             <Form.Label>Content</Form.Label>
             <RichTextEditor
-                markdown={contentValue}
+                markdown={text}
                 onChange={handleContentTextChange}
+                isInvalid={!!error || isInvalid}
             />
         </Form.Group>
     );
-};
+});
 export default  LongTextSection;
 

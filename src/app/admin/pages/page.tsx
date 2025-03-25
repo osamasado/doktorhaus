@@ -58,17 +58,15 @@ export default function ViewPages() {
                     <th>ID</th>
                     <th>Title</th>
                     <th>Description</th>
-                    <th>Created At</th>
                     <th>Actions</th>
                 </tr>
                 </thead>
                 <tbody>
-                {pages.map((page) => (
-                    <tr key={page.id}>
-                        <td>{page.id}</td>
+                {pages.map((page, index) => (
+                    <tr key={index + 1}>
+                        <td>{index + 1}</td>
                         <td>{page.title}</td>
                         <td>{page.description}</td>
-                        <td>{new Date(page.createdAt).toLocaleDateString()}</td>
                         <td>
                             <Button
                                 variant="outline-primary"

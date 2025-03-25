@@ -1,5 +1,6 @@
 import {NextResponse, NextRequest} from "next/server";
 import prisma from "@/lib/prisma";
+import {Section} from "../../../admin/types";
 
 export async function GET(request: Request, segmentData: { params: Promise<{ id: string }> }) {
     try {
@@ -51,10 +52,10 @@ export async function PUT(request: Request, { params }: { params: { id: string }
                 link,
                 sections: {
                     deleteMany: {}, // Delete existing sections
-                    create: sections.map((section: any) => ({
+                    create: sections.map((section: Section) => ({
                         title: section.title,
                         type: section.type,
-                        content: section.content,
+                        content: section.content ?? {}, // Default empty object if null/undefined
                         order: section.order,
                     })),
                 },

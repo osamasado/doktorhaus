@@ -1,67 +1,116 @@
-import React, {useEffect, useState} from 'react';
+"use client";
+
+import React, {forwardRef, useEffect, useImperativeHandle, useState, useRef} from 'react';
 import ImageSection from './ImageSection';
 import LongTextSection from './LongTextSection';
 import { Form } from 'react-bootstrap';
 
 interface TextImageSectionProps {
+    text: string;
     imageUrl: string;
     altText: string;
-    contentText: string;
-    onChange: (content: { imageUrl: string; altText: string; text: string }) => void;
+    onChange: (content: { text: string; imageUrl: string; altText: string;  }) => void;
 }
 
-const TextImageSection: React.FC<TextImageSectionProps> = ({
-                                                               imageUrl: initialImageUrl,
-                                                               altText: initialAltText,
-                                                               contentText: initialContentText,
-                                                               onChange,
-                                                           }) => {
+const TextImageSection = forwardRef(({
+                                         text: initialContentText,
+                                         imageUrl: initialImageUrl,
+                                         altText: initialAltText,
+                                         onChange,
+                                     }: TextImageSectionProps, ref) => {
+    const [text, setContentText] = useState<string>(initialContentText);
     const [imageUrl, setImageUrl] = useState<string>(initialImageUrl);
     const [altText, setAltText] = useState<string>(initialAltText);
-    const [contentText, setContentText] = useState<string>(initialContentText);
+    const [textError, setTextError] = useState<string>('');
+    const [imageError, setImageError] = useState<string>('');
+
+    // Refs to access child components' validation functions
+    const longTextSectionRef = useRef(null);
+    const imageSectionRef = useRef(null);
+
     // Update the local state if the `initialValue` prop changes
     useEffect(() => {
+        setContentText(initialContentText);
         setImageUrl(initialImageUrl);
         setAltText(initialAltText);
-        setContentText(initialContentText);
     }, [initialImageUrl, initialAltText, initialContentText]);
 
 
     const handleImageChange = (imageData: { imageUrl: string; altText: string }) => {
         setImageUrl(imageData.imageUrl);
         setAltText(imageData.altText);
+        setTextError(false);
         onChange({
+            text: text,
             imageUrl: imageData.imageUrl,
             altText: imageData.altText,
-            text: contentText,
         });
     };
 
-    const handleContentChange = (contentData: { value: string }) => {
-        setContentText(contentData.value);
+    const handleContentChange = (contentData: { text: string }) => {
+        setContentText(contentData.text);
+        setTextError(false);
         onChange({
+            text: contentData.value,
             imageUrl: imageUrl,
             altText: altText,
-            text: contentData.value,
         });
     };
+
+    // Validate the child form
+    const validate = () => {
+        let isValid = true;
+
+        // Validate LongTextSection
+        if (longTextSectionRef.current) {
+            const isTextValid = longTextSectionRef.current.validate();
+            if (!isTextValid) {
+                setTextError('Text content is required.');
+                isValid = false;
+            } else {
+                setTextError('');
+            }
+        }
+
+        // Validate ImageSection
+        if (imageSectionRef.current) {
+            const isImageValid = imageSectionRef.current.validate();
+            if (!isImageValid) {
+                setImageError('Image is required.');
+                isValid = false;
+            } else {
+                setImageError('');
+            }
+        }
+
+        return isValid;
+    };
+
+    // Expose the validation function to the parent
+    useImperativeHandle(ref, () => ({
+        validate,
+    }));
 
     return (
         <div>
             <Form.Group controlId="formTextImageSection" className="mb-3">
                 <Form.Label>Text Image Section: Text(L) Image(R)</Form.Label>
                 <LongTextSection
-                    contentValue={contentText}
+                    text={text}
                     onChange={handleContentChange}
+                    isInvalid={textError}
+                    ref={longTextSectionRef}
                 />
                 <ImageSection
                     imageUrl={imageUrl}
                     altText={altText}
                     onChange={handleImageChange}
+                    isInvalid={imageError}
+                    ref={imageSectionRef}
                 />
             </Form.Group>
         </div>
     );
-};
+});
 
 export default TextImageSection;

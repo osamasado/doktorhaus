@@ -5,6 +5,7 @@ export enum SectionType {
     TEXT_IMAGE = "Text(left) Image(right)",
     IMAGE_TEXT = "Image(left) Text(right)",
     DYNAMIC_SLIDER = "Dynamic Slider",
+    SERVICES_SECTION = "Services",
 }
 
 // Define interfaces for each section type's content
@@ -36,7 +37,7 @@ export interface VideoSectionContent {
 
 export interface DynamicSliderSectionContent {
     type: string;
-    source: string;
+    dataSource: string;
 }
 
 // Union type for all possible content types
@@ -46,7 +47,8 @@ export type SectionContent =
     | VideoSectionContent
     | TextImageSectionContent
     | ImageTextSectionContent
-    | DynamicSliderSectionContent;
+    | DynamicSliderSectionContent
+    | ServiceSectionContent;
 
 export type Section = {
     id: string;
@@ -67,3 +69,16 @@ export type FormData = {
     dynamicSliderType: string;
     dynamicSliderSource: string;
 };
+
+export interface Service {
+    id: string;
+    title: string;
+    shortDescription: string;
+    longDescription: string;
+    imageUrl: string;
+    imageAltText: string;
+}
+
+export interface ServiceSectionContent {
+    services: Service[];
+}

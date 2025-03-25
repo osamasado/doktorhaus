@@ -8,11 +8,11 @@ async function saveFile(file: File) {
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
 
-    const uploadsDir = path.join(process.cwd(), "public/uploads");
+    const uploadsDir = path.join(process.cwd(), "public/uploads/footer");
     const filePath = path.join(uploadsDir, `${Date.now()}_${file.name}`);
 
     await writeFile(filePath, buffer);
-    return `/uploads/${path.basename(filePath)}`; // Return relative path
+    return `/uploads/footer/${path.basename(filePath)}`; // Return relative path
 }
 
 // ✅ Handle POST requests

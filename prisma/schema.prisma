@@ -27,7 +27,6 @@ model User {
   sessions  Session[]
   productsCreated Product[] @relation("CreatedProducts")
   productsUpdated Product[] @relation("UpdatedProducts")
-  productsBooked  Product[] @relation("BookedProducts")
 }
 
 model Session {
@@ -91,13 +90,12 @@ model MenuItem {
   menu      Menu?     @relation(fields: [menuId], references: [id]) // Relation to Menu
 }
 
-// 1. Prisma Schema Update (schema.prisma)
 model Product {
   id               Int            @id @default(autoincrement())
   title             String
-  description      String?
+  description      String @db.LongText
   shortDescription String?
-  productStatus    ProductStatus         @default(DRAFT)
+  productStatus    String
   sliderImage      String?
   images           ProductImage[]
   documents        ProductDocument[]
@@ -107,11 +105,9 @@ model Product {
   // User Relations
   createdBy        Int
   updatedBy        Int?
-  bookedBy         Int?
 
   creator          User          @relation("CreatedProducts", fields: [createdBy], references: [id])
   updater          User?         @relation("UpdatedProducts", fields: [updatedBy], references: [id])
-  booker           User?         @relation("BookedProducts", fields: [bookedBy], references: [id])
 }
 
 
@@ -129,29 +125,21 @@ model ProductDocument {
   productId Int
 }
 
-
-enum ProductStatus {
-  DRAFT
-  CONFIRMED
-  BOOKED
-  CLOSED
-}
-
 model Page {
   id          Int         @id @default(autoincrement())
   title       String
   description String?
   sections    Section[]
-  link        String?     // New column
+   link       String    @unique
   createdAt   DateTime    @default(now())
   updatedAt   DateTime    @updatedAt
 }
 
 model Section {
   id        Int      @id @default(autoincrement())
-  title     String   @db.Text // Use @db.Text for larger text storage
+  title     String
   type      String   // e.g., "text", "image", "video", "carousel"
-  content   String   @db.Text // Use @db.Text for larger text storage
+  content   Json?    // Changed from String to Json --> Added ? to make it optional
   order     Int      // Defines the order of sections in a page
   pageId    Int
   page      Page     @relation(fields: [pageId], references: [id])

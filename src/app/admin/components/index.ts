@@ -5,3 +5,7 @@ export { default as SectionTable } from "./SectionTable";
 export { default as TextImageSection } from "./TextImageSection";
 export { default as ImageTextSection } from "./ImageTextSection";
 export { default as DynamicSliderSection } from "./DynamicSliderSection";
+export { default as ServiceSection } from "./ServiceSection";
+export { default as SectionForm } from "./SectionForm";
+export { default as ServiceForm } from "./ServiceForm";
+export { default as RichTextEditor } from "./RichTextEditor";

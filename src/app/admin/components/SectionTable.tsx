@@ -1,22 +1,7 @@
 import { Table, Button } from "react-bootstrap";
 import { FaEdit, FaTrash } from "react-icons/fa";
+import { Section, SectionType } from '@/app/admin/types';
 
-// Define your enum
-enum SectionType {
-    SIMPLE_TEXT = "Simple Text",
-    LONG_TEXT = "Long Text",
-    IMAGE = "Image",
-    TEXT_IMAGE = "Text(left) Image(right)",
-    IMAGE_TEXT = "Image(left) Text(right)",
-    DYNAMIC_SLIDER = "Dynamic Slider",
-}
-
-interface Section {
-    id: string;
-    type: keyof typeof SectionType; // Use the enum keys (e.g., SIMPLE_TEXT, LONG_TEXT)
-    title: string;
-    order: number;
-}
 
 interface SectionTableProps {
     sections: Section[];

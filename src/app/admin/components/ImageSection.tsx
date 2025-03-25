@@ -1,15 +1,19 @@
-import React, {useEffect, useState} from 'react';
+"use client";
+
+import React, {useEffect, useState, useImperativeHandle, forwardRef} from 'react';
 import { Form } from 'react-bootstrap';
 
 interface ImageSectionProps {
     imageUrl: string;
     altText: string;
     onChange: (content: { imageUrl: string; altText: string }) => void;
+    isInvalid?: boolean;
 }
 
-const ImageSection: React.FC<ImageSectionProps> = ({ imageUrl: initialUrl, altText: initialAltText, onChange }) => {
+const ImageSection = forwardRef(({ imageUrl: initialUrl, altText: initialAltText, onChange, isInvalid }: ImageSectionProps, ref) => {
     const [imageUrl, setImageUrl] = useState<string>(initialUrl);
     const [altText, setAltText] = useState<string>(initialAltText);
+    const [error, setError] = useState<string>('');
     // Update the local state if the `initialValue` prop changes
     useEffect(() => {
         setImageUrl(initialUrl);
@@ -21,6 +25,7 @@ const ImageSection: React.FC<ImageSectionProps> = ({ imageUrl: initialUrl, altTe
         reader.onload = (event) => {
             const url = event.target?.result as string;
             setImageUrl(url);
+            setError('');
             onChange({ imageUrl: url, altText: altText }); // Pass both URL and alt text
         };
         reader.readAsDataURL(file);
@@ -30,6 +35,21 @@ const ImageSection: React.FC<ImageSectionProps> = ({ imageUrl: initialUrl, altTe
         setAltText(value);
         onChange({ imageUrl: imageUrl, altText: value }); // Pass both URL and alt text
     };
+
+    // Validate the child form
+    const validate = () => {
+        if (!imageUrl.trim()) {
+            setError('Image is required.');
+            return false;
+        }
+        setError('');
+        return true;
+    };
+
+    // Expose the validation function to the parent
+    useImperativeHandle(ref, () => ({
+        validate,
+    }));
 
     return (
         <div>
@@ -55,7 +75,11 @@ const ImageSection: React.FC<ImageSectionProps> = ({ imageUrl: initialUrl, altTe
                             handleImageChange(file);
                         }
                     }}
+                    isInvalid={!!error || isInvalid}
                 />
+                <Form.Control.Feedback type="invalid">
+                    {error}
+                </Form.Control.Feedback>
 
                 {/* Display Uploaded Image */}
                 {imageUrl && (
@@ -70,6 +94,6 @@ const ImageSection: React.FC<ImageSectionProps> = ({ imageUrl: initialUrl, altTe
             </Form.Group>
         </div>
     );
-};
+});
 
 export default ImageSection;
