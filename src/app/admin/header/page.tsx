@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { FaSpinner } from "react-icons/fa"; // Import a spinner icon
+import { FaSpinner } from "react-icons/fa";
+import { Button, Form } from 'react-bootstrap';
 
 interface Menu {
     id: number;
@@ -18,218 +19,279 @@ interface Header {
 }
 
 export default function HeaderForm() {
-    const [sloganText, setSloganText] = useState("");
-    const [textColor, setTextColor] = useState("#000000");
-    const [backgroundColor, setBackgroundColor] = useState("#ffffff");
+    const [header, setHeader] = useState({
+        sloganText: '',
+        textColor: '#000000',
+        backgroundColor: '#ffffff',
+        logoImage: null,
+        backgroundImage: null,
+        menuId: null,
+    });
     const [logoImage, setLogoImage] = useState<File | null>(null);
     const [backgroundImage, setBackgroundImage] = useState<File | null>(null);
-    const [menuId, setMenuId] = useState<number | null>(null);
-    const [menus, setMenus] = useState<Menu[]>([]);
-    const [logoPreview, setLogoPreview] = useState<string | null>(null);
     const [backgroundPreview, setBackgroundPreview] = useState<string | null>(null);
-    const [loading, setLoading] = useState(true); // Loading state
+    const [logoPreview, setLogoPreview] = useState<string | null>(null);
+    const [menus, setMenus] = useState<Menu[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
-    // Fetch menus and header data from API
     useEffect(() => {
         const fetchData = async () => {
             try {
-                setLoading(true); // Set loading to true when fetching starts
-                // Fetch menus
-                const menusResponse = await fetch("/api/menus");
+                setLoading(true);
+                const [menusResponse, headerResponse] = await Promise.all([
+                    fetch("/api/menus"),
+                    fetch("/api/header")
+                ]);
                 const menusData = await menusResponse.json();
-                setMenus(menusData);
+                setMenus(menusData || []);
 
-                // Fetch header data
-                const headerResponse = await fetch("/api/header");
-                const headerData = await headerResponse.json();
-
-                if (headerData) {
-                    // Populate form fields with header data
-                    setSloganText(headerData.sloganText);
-                    setTextColor(headerData.textColor);
-                    setBackgroundColor(headerData.backgroundColor);
-                    setMenuId(headerData.menuId);
-
-                    // Set image previews if images exist
-                    if (headerData.logoImage) {
-                        setLogoPreview(headerData.logoImage);
-                    }
-                    if (headerData.backgroundImage) {
+                if (headerResponse.ok) {
+                    const headerData: Header = await headerResponse.json();
+                    if (headerData) {
+                        setHeader({
+                            sloganText: headerData.sloganText || '',
+                            textColor: headerData.textColor || '#000000',
+                            backgroundColor: headerData.backgroundColor || '#ffffff',
+                            backgroundImage: headerData.backgroundImage,
+                            logoImage: headerData.logoImage,
+                            menuId: headerData.menuId,
+                        });
                         setBackgroundPreview(headerData.backgroundImage);
+                        setLogoPreview(headerData.logoImage);
                     }
                 }
             } catch (error) {
                 console.error("Failed to fetch data:", error);
             } finally {
-                setLoading(false); // Set loading to false when fetching is done
+                setLoading(false);
             }
         };
 
         fetchData();
+
+        return () => {
+            if (backgroundPreview && backgroundPreview.startsWith('blob:')) {
+                URL.revokeObjectURL(backgroundPreview);
+            }
+            if (logoPreview && logoPreview.startsWith('blob:')) {
+                URL.revokeObjectURL(logoPreview);
+            }
+        };
     }, []);
 
-    // Handle logo image selection
+    const handleReset = () => {
+        setHeader({
+            sloganText: '',
+            textColor: '#000000',
+            backgroundColor: '#ffffff',
+            logoImage: null,
+            backgroundImage: null,
+            menuId: null,
+        });
+        if (backgroundPreview && backgroundPreview.startsWith('blob:')) {
+            URL.revokeObjectURL(backgroundPreview);
+        }
+        if (logoPreview && logoPreview.startsWith('blob:')) {
+            URL.revokeObjectURL(logoPreview);
+        }
+        setBackgroundPreview(null);
+        setBackgroundImage(null);
+        setLogoPreview(null);
+        setLogoImage(null);
+    };
+
     const handleLogoImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (file) {
+            if (logoPreview && logoPreview.startsWith('blob:')) {
+                URL.revokeObjectURL(logoPreview);
+            }
+            const url = URL.createObjectURL(file);
             setLogoImage(file);
-            setLogoPreview(URL.createObjectURL(file)); // Generate preview URL
+            setLogoPreview(url);
         }
     };
 
-    // Handle background image selection
     const handleBackgroundImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (file) {
+            if (backgroundPreview && backgroundPreview.startsWith('blob:')) {
+                URL.revokeObjectURL(backgroundPreview);
+            }
+            const url = URL.createObjectURL(file);
             setBackgroundImage(file);
-            setBackgroundPreview(URL.createObjectURL(file)); // Generate preview URL
+            setBackgroundPreview(url);
         }
     };
 
-    // Reset form fields
-    const handleReset = () => {
-        setSloganText("");
-        setTextColor("#000000");
-        setBackgroundColor("#ffffff");
-        setLogoImage(null);
-        setBackgroundImage(null);
-        setMenuId(null);
-        setLogoPreview(null);
-        setBackgroundPreview(null);
-    };
+    const handelSaveHeader = async () => {
+        setIsSubmitting(true);
+        try {
+            const formData = new FormData();
+            formData.append("sloganText", header.sloganText);
+            formData.append("textColor", header.textColor);
+            formData.append("backgroundColor", header.backgroundColor);
 
-    const handleSubmit = async (event: React.FormEvent) => {
-        event.preventDefault();
+            if (header.menuId) {
+                formData.append("menuId", String(header.menuId));
+            }
+            if (logoImage) {
+                formData.append("logoImage", logoImage);
+            }
+            if (backgroundImage) {
+                formData.append("backgroundImage", backgroundImage);
+            }
 
-        const formData = new FormData();
-        formData.append("sloganText", sloganText);
-        formData.append("textColor", textColor);
-        formData.append("backgroundColor", backgroundColor);
+            const response = await fetch("/api/header", {
+                method: "POST",
+                body: formData,
+            });
 
-        if (menuId) {
-            formData.append("menuId", String(menuId));
+            const responseData = await response.json();
+
+            if (!response.ok) {
+                console.error("Upload failed:", responseData);
+                alert("Failed to save header: " + (responseData.error || "Unknown error"));
+            } else {
+                console.log("Upload success:", responseData);
+                alert("Header saved successfully!");
+                // Update previews with server URLs if needed
+                if (responseData.logoImage) {
+                    if (logoPreview && logoPreview.startsWith('blob:')) {
+                        URL.revokeObjectURL(logoPreview);
+                    }
+                    setLogoPreview(responseData.logoImage);
+                }
+                if (responseData.backgroundImage) {
+                    if (backgroundPreview && backgroundPreview.startsWith('blob:')) {
+                        URL.revokeObjectURL(backgroundPreview);
+                    }
+                    setBackgroundPreview(responseData.backgroundImage);
+                }
+            }
+        } catch (error) {
+            console.error("Error saving header:", error);
+            alert("An error occurred while saving the header");
+        } finally {
+            setIsSubmitting(false);
         }
-        if (logoImage) {
-            formData.append("logoImage", logoImage);
-        }
-        if (backgroundImage) {
-            formData.append("backgroundImage", backgroundImage);
-        }
+    }
 
-        const response = await fetch("/api/header", {
-            method: "POST",
-            body: formData, // ✅ Must be FormData
-        });
+    // Handler functions
+    const handelSloganTextChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        setHeader(prev => ({ ...prev, sloganText: e.target.value }));
+    }
 
-        if (!response.ok) {
-            console.error("Upload failed:", await response.json());
-        } else {
-            console.log("Upload success:", await response.json());
-        }
-    };
+    const handelTextColorChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        setHeader(prev => ({ ...prev, textColor: e.target.value }));
+    }
+
+    const handelBackgroundColorChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        setHeader(prev => ({ ...prev, backgroundColor: e.target.value }));
+    }
+
+    const handelMenuIdChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+        const value = e.target.value ? Number(e.target.value) : null;
+        setHeader(prev => ({ ...prev, menuId: value })); // Fixed: Now updating menuId instead of linkedinUrl
+    }
+
+    if (loading) return (
+        <div className="flex justify-center items-center h-64">
+            <FaSpinner className="animate-spin text-4xl text-blue-500"/>
+            <span className="ml-2 text-lg">Loading...</span>
+        </div>
+    );
 
     return (
-        <div>
-            {loading ? (
-                <div className="flex justify-center items-center h-64">
-                    <FaSpinner className="animate-spin text-4xl text-blue-500" />
-                    <span className="ml-2 text-lg">Loading...</span>
-                </div>
-            ) : (
-                <form onSubmit={handleSubmit} className="p-4 border rounded">
-                    {/* Slogan Input */}
-                    <div className="mb-3">
-                        <label className="form-label">Slogan Text</label>
-                        <input
-                            type="text"
-                            className="form-control"
-                            value={sloganText}
-                            onChange={(e) => setSloganText(e.target.value)}
+        <Form className="p-4 border rounded">
+            <Form.Group controlId="formSloganText" className="mb-3">
+                <Form.Label>Slogan Text</Form.Label>
+                <Form.Control
+                    type="text"
+                    placeholder="Enter slogan text"
+                    value={header.sloganText}
+                    onChange={handelSloganTextChange}
+                />
+            </Form.Group>
+            <Form.Group controlId="formTextColor" className="mb-3">
+                <Form.Label>Text Color</Form.Label>
+                <Form.Control
+                    type="color"
+                    placeholder="Select Text Color"
+                    value={header.textColor}
+                    onChange={handelTextColorChange}
+                />
+            </Form.Group>
+            <Form.Group controlId="formBackgroundColor" className="mb-3">
+                <Form.Label>Background Color</Form.Label>
+                <Form.Control
+                    type="color"
+                    placeholder="Select Background Color"
+                    value={header.backgroundColor}
+                    onChange={handelBackgroundColorChange}
+                />
+            </Form.Group>
+            <Form.Group controlId="formMenu" className="mb-3">
+                <Form.Label>Select Menu</Form.Label>
+                <Form.Select value={header.menuId || ''} onChange={handelMenuIdChange}>
+                    <option value="">-- Select Menu --</option>
+                    {menus.map((menu) => (
+                        <option key={menu.id} value={menu.id}>
+                            {menu.label}
+                        </option>
+                    ))}
+                </Form.Select>
+            </Form.Group>
+            <Form.Group controlId="formLogoImage" className="mb-3">
+                <Form.Label>Logo Image</Form.Label>
+                <Form.Control
+                    type="file"
+                    accept="image/*"
+                    onChange={handleLogoImageChange}
+                />
+                {logoPreview && (
+                    <div className="mt-3">
+                        <img
+                            src={logoPreview} alt="Background Preview"
+                            className="img-thumbnail"
+                            style={{ maxWidth: '10%', height: 'auto' }}
                         />
                     </div>
-
-                    {/* Text Color Picker */}
-                    <div className="mb-3">
-                        <label className="form-label">Text Color</label>
-                        <input
-                            type="color"
-                            className="form-control form-control-color"
-                            value={textColor}
-                            onChange={(e) => setTextColor(e.target.value)}
+                )}
+            </Form.Group>
+            <Form.Group controlId="formBackgroundImage" className="mb-3">
+                <Form.Label>Background Image</Form.Label>
+                <Form.Control
+                    type="file"
+                    accept="image/*"
+                    onChange={handleBackgroundImageChange}
+                />
+                {backgroundPreview && (
+                    <div className="mt-3">
+                        <img
+                            src={backgroundPreview} alt="Background Preview"
+                            className="img-thumbnail"
+                            style={{ maxWidth: '10%', height: 'auto' }}
                         />
                     </div>
-
-                    {/* Background Color Picker */}
-                    <div className="mb-3">
-                        <label className="form-label">Background Color</label>
-                        <input
-                            type="color"
-                            className="form-control form-control-color"
-                            value={backgroundColor}
-                            onChange={(e) => setBackgroundColor(e.target.value)}
-                        />
-                    </div>
-
-                    {/* Menu Selection */}
-                    <div className="mb-3">
-                        <label className="form-label">Select Menu</label>
-                        <select
-                            className="form-select"
-                            value={menuId ?? ""}
-                            onChange={(e) => setMenuId(Number(e.target.value))}
-                        >
-                            <option value="">-- Select Menu --</option>
-                            {menus.map((menu) => (
-                                <option key={menu.id} value={menu.id}>
-                                    {menu.label}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
-
-                    {/* Logo Image Upload */}
-                    <div className="mb-3">
-                        <label className="form-label">Logo Image</label>
-                        <input
-                            type="file"
-                            className="form-control"
-                            accept="image/*"
-                            onChange={handleLogoImageChange}
-                        />
-                        {logoPreview && (
-                            <div className="mt-2">
-                                <img src={logoPreview} alt="Logo Preview" className="img-thumbnail" style={{ maxWidth: "200px" }} />
-                            </div>
-                        )}
-                    </div>
-
-                    {/* Background Image Upload */}
-                    <div className="mb-3">
-                        <label className="form-label">Background Image</label>
-                        <input
-                            type="file"
-                            className="form-control"
-                            accept="image/*"
-                            onChange={handleBackgroundImageChange}
-                        />
-                        {backgroundPreview && (
-                            <div className="mt-2">
-                                <img src={backgroundPreview} alt="Background Preview" className="img-thumbnail" style={{ maxWidth: "200px" }} />
-                            </div>
-                        )}
-                    </div>
-
-                    {/* Submit Button */}
-                    <button type="submit" className="btn btn-primary me-2">
-                        Save Header
-                    </button>
-
-                    {/* Reset Button */}
-                    <button type="button" className="btn btn-secondary" onClick={handleReset}>
-                        Reset
-                    </button>
-                </form>
-            )}
-        </div>
+                )}
+            </Form.Group>
+            <Button
+                variant="primary"
+                onClick={handelSaveHeader}
+                disabled={isSubmitting}
+            >
+                {isSubmitting ? (
+                    <>
+                        <FaSpinner className="animate-spin mr-2"/>
+                        Saving...
+                    </>
+                ) : 'Save Header'}
+            </Button>
+            <Button variant="secondary" onClick={handleReset}>
+                Reset Values
+            </Button>
+        </Form>
     );
 }

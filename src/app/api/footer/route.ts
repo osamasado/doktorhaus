@@ -19,8 +19,7 @@ async function saveFile(file: File) {
 export async function POST(req: NextRequest) {
     try {
         const formData = await req.formData();
-
-        const sloganText = formData.get("sloganText") as string;
+        const text = formData.get("text") as string;
         const textColor = formData.get("textColor") as string;
         const backgroundColor = formData.get("backgroundColor") as string;
         const facebookUrl = formData.get("facebookUrl") as string;
@@ -45,6 +44,7 @@ export async function POST(req: NextRequest) {
             footer = await prisma.footer.update({
                 where: { id: existingFooter.id },
                 data: {
+                    text,
                     textColor,
                     backgroundColor,
                     backgroundImage: backgroundImagePath || existingFooter.backgroundImage, // Keep existing image if no new one is provided
@@ -59,6 +59,7 @@ export async function POST(req: NextRequest) {
             // Create a new footer
             footer = await prisma.footer.create({
                 data: {
+                    text,
                     textColor,
                     backgroundColor,
                     backgroundImage: backgroundImagePath,

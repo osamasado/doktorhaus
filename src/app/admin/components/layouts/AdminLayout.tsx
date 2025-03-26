@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { FaTachometerAlt, FaUsers, FaBox, FaCog, FaSignOutAlt, FaList, FaPager } from 'react-icons/fa'; // Arrow Icons
 import { TfiLayoutMediaOverlayAlt } from 'react-icons/tfi';
 import { usePathname, useRouter } from 'next/navigation'; // Use this for path in App Router
-import styles from '@/styles/admin.module.css';
+import styles from '../../styles/admin.module.css';
 import { Container, Row, Col, Nav, Breadcrumb } from 'react-bootstrap';
 
 interface AdminLayoutProps {

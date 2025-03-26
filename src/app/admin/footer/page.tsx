@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { FaSpinner } from "react-icons/fa"; // Import a spinner icon
+import React, {useState, useEffect} from "react";
+import {FaSpinner} from "react-icons/fa";
+import {Button, Form} from 'react-bootstrap';
 
 interface Menu {
     id: number;
@@ -9,6 +10,7 @@ interface Menu {
 }
 
 interface Footer {
+    text: string;
     textColor: string;
     backgroundColor: string;
     backgroundImage: string | null;
@@ -17,225 +19,307 @@ interface Footer {
     twitterUrl: string;
     linkedinUrl: string;
     menuId: number | null;
-    menu: Menu | null;
 }
 
 export default function FooterForm() {
-    const [textColor, setTextColor] = useState("#000000");
-    const [backgroundColor, setBackgroundColor] = useState("#ffffff");
+    const [isClient, setIsClient] = useState(false);
+    const [footer, setFooter] = useState({
+        text: '',
+        textColor: '#000000',
+        backgroundColor: '#ffffff',
+        backgroundImage: null,
+        facebookUrl: '',
+        instagramUrl: '',
+        twitterUrl: '',
+        linkedinUrl: '',
+        menuId: null,
+    });
+
     const [backgroundImage, setBackgroundImage] = useState<File | null>(null);
-    const [facebookUrl, setFacebookUrl] = useState("");
-    const [instagramUrl, setInstagramUrl] = useState("");
-    const [twitterUrl, setTwitterUrl] = useState("");
-    const [linkedinUrl, setLinkedinUrl] = useState("");
-    const [menuId, setMenuId] = useState<number | null>(null);
     const [backgroundPreview, setBackgroundPreview] = useState<string | null>(null);
     const [menus, setMenus] = useState<Menu[]>([]);
-    const [loading, setLoading] = useState(true); // Loading state
+    const [loading, setLoading] = useState(true);
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
-    // Fetch footer data and menus on page load
     useEffect(() => {
+        setIsClient(true);
         const fetchData = async () => {
             try {
-                setLoading(true); // Set loading to true when fetching starts
+                setLoading(true);
+                const [menusResponse, footerResponse] = await Promise.all([
+                    fetch("/api/menus"),
+                    fetch("/api/footer")
+                ]);
 
-                // Fetch menus
-                const menusResponse = await fetch("/api/menus");
                 const menusData = await menusResponse.json();
-                setMenus(menusData);
+                setMenus(menusData || []);
 
-                // Fetch footer data
-                const footerResponse = await fetch("/api/footer");
-                const footerData: Footer = await footerResponse.json();
-
-                if (footerData) {
-                    setTextColor(footerData.textColor);
-                    setBackgroundColor(footerData.backgroundColor);
-                    setFacebookUrl(footerData.facebookUrl);
-                    setInstagramUrl(footerData.instagramUrl);
-                    setTwitterUrl(footerData.twitterUrl);
-                    setLinkedinUrl(footerData.linkedinUrl);
-                    setMenuId(footerData.menuId);
-
-                    if (footerData.backgroundImage) {
-                        setBackgroundPreview(footerData.backgroundImage);
+                if (footerResponse.ok) {
+                    const footerData: Footer = await footerResponse.json();
+                    if (footerData) {
+                        setFooter({
+                            text: footerData.text || '',
+                            textColor: footerData.textColor || '#000000',
+                            backgroundColor: footerData.backgroundColor || '#ffffff',
+                            backgroundImage: footerData.backgroundImage,
+                            facebookUrl: footerData.facebookUrl || '',
+                            instagramUrl: footerData.instagramUrl || '',
+                            twitterUrl: footerData.twitterUrl || '',
+                            linkedinUrl: footerData.linkedinUrl || '',
+                            menuId: footerData.menuId,
+                        });
+                        if (footerData.backgroundImage && !footerData.backgroundImage.startsWith('blob:')) {
+                            setBackgroundPreview(footerData.backgroundImage);
+                        }
                     }
                 }
             } catch (error) {
                 console.error("Failed to fetch data:", error);
             } finally {
-                setLoading(false); // Set loading to false when fetching is done
+                setLoading(false);
             }
         };
 
         fetchData();
+
+        return () => {
+            if (backgroundPreview && backgroundPreview.startsWith('blob:')) {
+                URL.revokeObjectURL(backgroundPreview);
+            }
+        };
     }, []);
 
+    const handleReset = () => {
+        setFooter({
+            text: '',
+            textColor: '#000000',
+            backgroundColor: '#ffffff',
+            backgroundImage: null,
+            facebookUrl: '',
+            instagramUrl: '',
+            twitterUrl: '',
+            linkedinUrl: '',
+            menuId: null,
+        });
+        if (backgroundPreview && backgroundPreview.startsWith('blob:')) {
+            URL.revokeObjectURL(backgroundPreview);
+        }
+        setBackgroundPreview(null);
+        setBackgroundImage(null);
+    };
+
+    const handelSaveFooter = async () => {
+        setIsSubmitting(true);
+        try {
+            const formData = new FormData();
+            formData.append("text", footer.text);
+            formData.append("textColor", footer.textColor);
+            formData.append("backgroundColor", footer.backgroundColor);
+            formData.append("facebookUrl", footer.facebookUrl);
+            formData.append("instagramUrl", footer.instagramUrl);
+            formData.append("twitterUrl", footer.twitterUrl);
+            formData.append("linkedinUrl", footer.linkedinUrl);
+
+            if (footer.menuId !== null) {
+                formData.append("menuId", String(footer.menuId));
+            }
+
+            if (backgroundImage) {
+                formData.append("backgroundImage", backgroundImage);
+            }
+
+            const response = await fetch("/api/footer", {
+                method: "POST",
+                body: formData,
+            });
+
+            const responseData = await response.json();
+
+            if (!response.ok) {
+                console.error("Upload failed:", responseData);
+                alert("Failed to save footer: " + (responseData.error || "Unknown error"));
+            } else {
+                console.log("Upload success:", responseData);
+                alert("Footer saved successfully!");
+                if (responseData.backgroundImage) {
+                    if (backgroundPreview && backgroundPreview.startsWith('blob:')) {
+                        URL.revokeObjectURL(backgroundPreview);
+                    }
+                    setBackgroundPreview(responseData.backgroundImage);
+                }
+            }
+        } catch (error) {
+            console.error("Error saving footer:", error);
+            alert("An error occurred while saving the footer");
+        } finally {
+            setIsSubmitting(false);
+        }
+    }
+
+    // Handler functions
+    const handelTextChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        setFooter(prev => ({...prev, text: e.target.value}));
+    }
+
+    const handelTextColorChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        setFooter(prev => ({...prev, textColor: e.target.value}));
+    }
+
+    const handelBackgroundColorChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        setFooter(prev => ({...prev, backgroundColor: e.target.value}));
+    }
+
+    const handelFacebookUrlChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        setFooter(prev => ({...prev, facebookUrl: e.target.value}));
+    }
+
+    const handelInstagramUrlChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        setFooter(prev => ({...prev, instagramUrl: e.target.value}));
+    }
+
+    const handelTwitterUrlChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        setFooter(prev => ({...prev, twitterUrl: e.target.value}));
+    }
+
+    const handelLinkedinUrlChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        setFooter(prev => ({...prev, linkedinUrl: e.target.value}));
+    }
+
+    const handelMenuIdChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+        const value = e.target.value ? Number(e.target.value) : null;
+        setFooter(prev => ({...prev, menuId: value})); // Fixed: Now updating menuId instead of linkedinUrl
+    }
     // Handle background image selection
     const handleBackgroundImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (file) {
+            if (backgroundPreview && backgroundPreview.startsWith('blob:')) {
+                URL.revokeObjectURL(backgroundPreview);
+            }
+            const url = URL.createObjectURL(file);
             setBackgroundImage(file);
-            setBackgroundPreview(URL.createObjectURL(file)); // Generate preview URL
+            setBackgroundPreview(url);
         }
     };
 
-    // Reset form fields
-    const handleReset = () => {
-        setTextColor("#000000");
-        setBackgroundColor("#ffffff");
-        setFacebookUrl("");
-        setInstagramUrl("");
-        setTwitterUrl("");
-        setLinkedinUrl("");
-        setBackgroundImage(null);
-        setMenuId(null);
-        setBackgroundPreview(null);
-    };
-
-    const handleSubmit = async (event: React.FormEvent) => {
-        event.preventDefault();
-
-        const formData = new FormData();
-        formData.append("textColor", textColor);
-        formData.append("backgroundColor", backgroundColor);
-        formData.append("facebookUrl", facebookUrl);
-        formData.append("instagramUrl", instagramUrl);
-        formData.append("twitterUrl", twitterUrl);
-        formData.append("linkedinUrl", linkedinUrl);
-        if (menuId) {
-            formData.append("menuId", String(menuId)); // Append menuId if selected
-        }
-
-        if (backgroundImage) {
-            formData.append("backgroundImage", backgroundImage);
-        }
-
-        const response = await fetch("/api/footer", {
-            method: "POST",
-            body: formData,
-        });
-
-        if (!response.ok) {
-            console.error("Upload failed:", await response.json());
-        } else {
-            console.log("Upload success:", await response.json());
-        }
-    };
+    if (loading) return (
+        <div className="flex justify-center items-center h-64">
+            <FaSpinner className="animate-spin text-4xl text-blue-500"/>
+            <span className="ml-2 text-lg">Loading...</span>
+        </div>
+    );
 
     return (
-        <div>
-            {loading ? (
-                <div className="flex justify-center items-center h-64">
-                    <FaSpinner className="animate-spin text-4xl text-blue-500" />
-                    <span className="ml-2 text-lg">Loading...</span>
-                </div>
-            ) : (
-                <form onSubmit={handleSubmit} className="p-4 border rounded">
-                    {/* Text Color Picker */}
-                    <div className="mb-3">
-                        <label className="form-label">Text Color</label>
-                        <input
-                            type="color"
-                            className="form-control form-control-color"
-                            value={textColor}
-                            onChange={(e) => setTextColor(e.target.value)}
-                        />
-                    </div>
+        <Form className="p-4 border rounded">
+            <Form.Group controlId="formText" className="mb-3">
+                <Form.Label>Text</Form.Label>
+                <Form.Control
+                    type="text"
+                    placeholder="Enter footer text"
+                    value={footer.text}
+                    onChange={handelTextChange}
+                />
+            </Form.Group>
+            <Form.Group controlId="formTextColor" className="mb-3">
+                <Form.Label>Text Color</Form.Label>
+                <Form.Control
+                    type="color"
+                    placeholder="Select Text Color"
+                    value={footer.textColor}
+                    onChange={handelTextColorChange}
+                />
+            </Form.Group>
+            <Form.Group controlId="formBackgroundColor" className="mb-3">
+                <Form.Label>Background Color</Form.Label>
+                <Form.Control
+                    type="color"
+                    placeholder="Select Background Color"
+                    value={footer.backgroundColor}
+                    onChange={handelBackgroundColorChange}
+                />
+            </Form.Group>
+            <Form.Group controlId="formFacebookUrl" className="mb-3">
+                <Form.Label>Facebook URL</Form.Label>
+                <Form.Control
+                    type="url"
+                    placeholder="Enter Url to facebook page"
+                    value={footer.facebookUrl}
+                    onChange={handelFacebookUrlChange}
+                />
+            </Form.Group>
+            <Form.Group controlId="formInstagramUrl" className="mb-3">
+                <Form.Label>Instagram URL</Form.Label>
+                <Form.Control
+                    type="url"
+                    placeholder="Enter Url to Instagram page"
+                    value={footer.instagramUrl}
+                    onChange={handelInstagramUrlChange}
+                />
+            </Form.Group>
+            <Form.Group controlId="formTwitterUrl" className="mb-3">
+                <Form.Label>Twitter URL</Form.Label>
+                <Form.Control
+                    type="url"
+                    placeholder="Enter Url to twitter page"
+                    value={footer.twitterUrl}
+                    onChange={handelTwitterUrlChange}
+                />
+            </Form.Group>
+            <Form.Group controlId="formLinkedinUrl" className="mb-3">
+                <Form.Label>LinkedIn URL</Form.Label>
+                <Form.Control
+                    type="url"
+                    placeholder="Enter Url to LinkedIn page"
+                    value={footer.linkedinUrl}
+                    onChange={handelLinkedinUrlChange}
+                />
+            </Form.Group>
+            <Form.Group controlId="formMenu" className="mb-3">
+                <Form.Label>Select Menu</Form.Label>
+                <Form.Select value={footer.menuId || ''} onChange={handelMenuIdChange}>
+                    <option value="">-- Select Menu --</option>
+                    {menus.map((menu) => (
+                        <option key={menu.id} value={menu.id}>
+                            {menu.label}
+                        </option>
+                    ))}
+                </Form.Select>
+            </Form.Group>
+            <Form.Group controlId="formBackgroundImage" className="mb-3">
+                <Form.Label>Background Image</Form.Label>
+                <Form.Control
+                    type="file"
+                    accept="image/*"
+                    onChange={handleBackgroundImageChange}
+                />
 
-                    {/* Background Color Picker */}
-                    <div className="mb-3">
-                        <label className="form-label">Background Color</label>
-                        <input
-                            type="color"
-                            className="form-control form-control-color"
-                            value={backgroundColor}
-                            onChange={(e) => setBackgroundColor(e.target.value)}
+                {isClient && backgroundPreview && (
+                    <div className="mt-3">
+                        <img
+                            src={backgroundPreview}
+                            alt="Background Preview"
+                            className="img-thumbnail"
+                            style={{maxWidth: '10%', height: 'auto'}}
                         />
                     </div>
+                )}
+            </Form.Group>
 
-                    {/* Social Media Links */}
-                    <div className="mb-3">
-                        <label className="form-label">Facebook URL</label>
-                        <input
-                            type="url"
-                            className="form-control"
-                            value={facebookUrl}
-                            onChange={(e) => setFacebookUrl(e.target.value)}
-                        />
-                    </div>
-                    <div className="mb-3">
-                        <label className="form-label">Instagram URL</label>
-                        <input
-                            type="url"
-                            className="form-control"
-                            value={instagramUrl}
-                            onChange={(e) => setInstagramUrl(e.target.value)}
-                        />
-                    </div>
-                    <div className="mb-3">
-                        <label className="form-label">Twitter URL</label>
-                        <input
-                            type="url"
-                            className="form-control"
-                            value={twitterUrl}
-                            onChange={(e) => setTwitterUrl(e.target.value)}
-                        />
-                    </div>
-                    <div className="mb-3">
-                        <label className="form-label">LinkedIn URL</label>
-                        <input
-                            type="url"
-                            className="form-control"
-                            value={linkedinUrl}
-                            onChange={(e) => setLinkedinUrl(e.target.value)}
-                        />
-                    </div>
-
-                    {/* Menu Selection */}
-                    <div className="mb-3">
-                        <label className="form-label">Select Menu</label>
-                        <select
-                            className="form-select"
-                            value={menuId ?? ""}
-                            onChange={(e) => setMenuId(Number(e.target.value))}
-                        >
-                            <option value="">-- Select Menu --</option>
-                            {menus.map((menu) => (
-                                <option key={menu.id} value={menu.id}>
-                                    {menu.label}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
-
-                    {/* Background Image Upload */}
-                    <div className="mb-3">
-                        <label className="form-label">Background Image</label>
-                        <input
-                            type="file"
-                            className="form-control"
-                            accept="image/*"
-                            onChange={handleBackgroundImageChange}
-                        />
-                        {backgroundPreview && (
-                            <div className="mt-2">
-                                <img src={backgroundPreview} alt="Background Preview" className="img-thumbnail" style={{ maxWidth: "200px" }} />
-                            </div>
-                        )}
-                    </div>
-
-                    {/* Submit Button */}
-                    <button type="submit" className="btn btn-primary me-2">
-                        Save Footer
-                    </button>
-
-                    {/* Reset Button */}
-                    <button type="button" className="btn btn-secondary" onClick={handleReset}>
-                        Reset
-                    </button>
-                </form>
-            )}
-        </div>
+            <Button
+                variant="primary"
+                onClick={handelSaveFooter}
+                disabled={isSubmitting || loading}
+            >
+                {isSubmitting ? (
+                    <>
+                        <FaSpinner className="animate-spin mr-2"/>
+                        Saving...
+                    </>
+                ) : 'Save Footer'}
+            </Button>
+            <Button variant="secondary" onClick={handleReset}>
+                Reset Values
+            </Button>
+        </Form>
     );
 }

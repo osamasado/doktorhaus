@@ -55,6 +55,7 @@ model Header {
 
 model Footer {
   id               Int        @id @default(autoincrement())
+  text             String?
   textColor        String?
   backgroundColor  String?
   backgroundImage  String?

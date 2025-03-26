@@ -103,7 +103,7 @@ const AddPageForm = () => {
                 link,
                 sections,
             };
-            console.log(pageData);
+            console.log('PageData: ', pageData);
 
             try {
                 const response = await fetch("/api/pages", {
