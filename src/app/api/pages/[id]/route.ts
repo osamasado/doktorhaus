@@ -1,6 +1,6 @@
 import {NextResponse, NextRequest} from "next/server";
 import prisma from "@/lib/prisma";
-import {Section} from "../../../admin/types";
+import {Section} from "@/lib/types";
 
 export async function GET(request: Request, segmentData: { params: Promise<{ id: string }> }) {
     try {

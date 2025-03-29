@@ -13,13 +13,18 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-    title: "My Website",
+    title: {
+        template: '%s | Osama Sado Website',
+        default: 'Osama Sado website', // a default is required when creating a template
+    },
     description: "Osama Sado Website",
+    creator: 'Osama Sado',
+    authors: [{ name: 'Osama' }, { name: 'Sado'}],
 };
 
 export default function RootLayout({children}: Readonly<{ children: React.ReactNode; }>) {
     return (
-        <html lang="en">
+        <html lang="de">
         <body
             className={`${geistSans.variable} ${geistMono.variable} antialiased`}
         >

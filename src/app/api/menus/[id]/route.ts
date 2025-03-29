@@ -4,7 +4,7 @@ import prisma from "@/lib/prisma";
 // PUT /api/menus
 export async function PUT(request: Request) {
     try {
-        const {id, label} = await request.json(); // Removed headerId
+        const {id, label} = await request.json();
         const updatedMenu = await prisma.menu.update({
             where: {id},
             data: {label}, // Removed headerId

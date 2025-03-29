@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
-import {Section} from "@/app/admin/types"; // Make sure prisma client is initialized
+import {Section} from "@/lib/types"; // Make sure prisma client is initialized
 
 // GET all pages
 export async function GET() {
@@ -57,5 +57,32 @@ export async function POST(request: Request) {
             { message: "Failed to create Page" },
             { status: 500 }
         );
+    }
+}
+
+export async function handler(
+    req: NextApiRequest,
+    res: NextApiResponse
+) {
+    const { link } = req.query;
+    console.log('Link ', link);
+    try {
+        const page = await prisma.page.findUnique({
+            where: {
+                link: link as string,
+            },
+            include: {
+                sections: true,
+            },
+        });
+
+        if (!page) {
+            return res.status(404).json({ error: "Page not found" });
+        }
+
+        return res.status(200).json(page);
+    } catch (error) {
+        console.error("Error fetching page:", error);
+        return res.status(500).json({ error: "Internal server error" });
     }
 }

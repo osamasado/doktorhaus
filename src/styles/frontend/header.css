@@ -1,0 +1,77 @@
+/* src/app/components/Header.css */
+header {
+    background-color: #D0E4EB;
+    color: #3B5061;
+    padding: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 5px solid #7EA0B5;
+    z-index: 2;
+}
+
+
+/* Logo Styling */
+header a img {
+    max-height: 165px; /* Adjusted to match the logo's proportions */
+    width: auto; /* Keep aspect ratio intact */
+    margin-right: 20px; /* Space between logo and title */
+}
+
+/* Navigation bar styling */
+nav {
+    display: flex;
+    justify-content: center;
+    /*background-color: #3B5061; !* Softer blue matching the logo *!*/
+    padding: 0.5rem 0;
+    border-top: 2px solid #7EA0B5; /* Subtle divider using the lightest blue */
+}
+
+nav ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+}
+
+nav ul li {
+    margin: 0 20px; /* Adds space between the navigation items */
+}
+
+nav ul li a {
+    color: #7EA0B5; /* Default link color */
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+
+nav ul li a:hover {
+    color:#3B5061; /* Hover color */
+}
+
+nav ul li a.active {
+    color: #3B5061; /* Persistent active link color */
+    font-weight: bold; /* Optional */
+}
+
+
+
+/* Responsive Design - Mobile */
+@media (max-width: 768px) {
+    nav ul {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    nav ul li {
+        margin: 10px 0;
+    }
+
+    header {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    header img {
+        margin-bottom: 10px; /* Space below logo on smaller screens */
+    }
+}
