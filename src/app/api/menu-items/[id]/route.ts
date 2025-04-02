@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import prisma from "@/lib/prisma";
+import prisma from "@/lib/prisma/prisma";
 
 // PUT /api/menu-items/:id
 export async function PUT(request: Request) {

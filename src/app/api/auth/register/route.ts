@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
-import prisma from '@/lib/prisma'; // Import Prisma client
+import prisma from '@/lib/prisma/prisma'; // Import Prisma client
 
 export async function POST(req: NextRequest) {
     try {
@@ -8,7 +8,7 @@ export async function POST(req: NextRequest) {
         const body = await req.json();
         console.log('Received body:', body);
 
-        const { username, email, password, role } = body;
+        const { username, firstName, lastName, email, password, role } = body;
 
         // Validate the required fields
         if (!username || !email || !password) {
@@ -31,7 +31,7 @@ export async function POST(req: NextRequest) {
         }
 
         // Logic to handle registration (e.g., saving user to the database)
-        console.log('User data:', { username, email, password, role });
+        console.log('User data:', { username,  firstName, lastName, email, password, role });
 
         // Create a new user and hash the password before storing
         const hashedPassword = await bcrypt.hash(password, 10);
@@ -40,6 +40,8 @@ export async function POST(req: NextRequest) {
         const user = await prisma.user.create({
             data: {
                 username,
+                firstName,
+                lastName,
                 email,
                 password: hashedPassword,
                 role, // Add the role here

@@ -6,6 +6,8 @@ import { Form, Button, Alert, Container, Row, Col, Card } from 'react-bootstrap'
 
 export default function RegisterPage() {
     const [username, setUsername] = useState('');
+    const [firstName, setFirstname] = useState('');
+    const [lastName, setLastname] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
@@ -23,6 +25,8 @@ export default function RegisterPage() {
 
         const formData = {
             username,
+            firstName,
+            lastName,
             email,
             password,
             role: "user" // Set the role here (for example, "user")
@@ -89,6 +93,26 @@ export default function RegisterPage() {
                                         placeholder="Enter your email"
                                         value={email}
                                         onChange={(e) => setEmail(e.target.value)}
+                                        required
+                                    />
+                                </Form.Group>
+                                <Form.Group className="mb-3" controlId="formFirstName">
+                                    <Form.Label>First Name</Form.Label>
+                                    <Form.Control
+                                        type="text"
+                                        placeholder="Enter your first name"
+                                        value={firstName}
+                                        onChange={(e) => setFirstname(e.target.value)}
+                                        required
+                                    />
+                                </Form.Group>
+                                <Form.Group className="mb-3" controlId="formLastName">
+                                    <Form.Label>Last Name</Form.Label>
+                                    <Form.Control
+                                        type="text"
+                                        placeholder="Enter your last name"
+                                        value={lastName}
+                                        onChange={(e) => setLastname(e.target.value)}
                                         required
                                     />
                                 </Form.Group>

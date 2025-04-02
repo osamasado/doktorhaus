@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import prisma from "@/lib/prisma";
+import prisma from "@/lib/prisma/prisma";
 import SlideItem from "@types";
 import { stat } from 'fs/promises';
 import { join } from 'path';
@@ -31,7 +31,7 @@ export async function getProductById(id: string) {
     try {
         const product = await prisma.product.findUnique({
             where: {id: Number(id)},
-            include: { images: true, documents :true },
+            include: { images: true, documents: true, units: true },
         });
         if (!product) {
             return NextResponse.json(

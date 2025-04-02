@@ -1,11 +1,11 @@
 'use server';
 
 import { notFound } from "next/navigation";
-import { getHomePage } from "@/lib/api/pages";
+import { getHomePage } from "@/lib/controllers/pageController";
 import SectionRenderer from "@/components/frontend/SectionRenderer";
-import { getSlides } from "@/lib/api/products";
+import { getSlides } from "@/lib/controllers/productController";
 import { Section, SectionType } from '@/types/sections';
-import prisma from "@/lib/prisma";
+import prisma from "@/lib/prisma/prisma";
 
 // Generate static paths at build time
 export async function generateStaticParams() {

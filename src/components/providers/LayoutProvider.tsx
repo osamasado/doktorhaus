@@ -1,7 +1,7 @@
 'use client';
 
 import { createContext, useContext, useEffect, useState } from 'react';
-import { getLayoutData } from '@/lib/api/layout';
+import { getLayoutData } from '@/lib/controllers/layoutController';
 
 interface LayoutData {
     header: any;

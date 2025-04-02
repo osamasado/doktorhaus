@@ -2,7 +2,7 @@
 import type { Metadata, ResolvingMetadata } from 'next'
 
 import { notFound } from 'next/navigation';
-import { getPageBySlug } from '@/lib/api/pages';
+import { getPageBySlug } from '@/lib/controllers/pageController';
 
 interface PageParams {
     params: Promise<{ slug: string }>;

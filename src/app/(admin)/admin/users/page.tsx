@@ -8,6 +8,10 @@ type User = {
     id: number;
     username: string;
     email: string;
+    firstName: string;
+    lastName: string;
+    phone: string;
+    password: string;
     role: string;
 };
 
@@ -16,10 +20,24 @@ export default function UsersPage() {
     const [loading, setLoading] = useState<boolean>(true);
     const [showModal, setShowModal] = useState<boolean>(false);
     const [isEditMode, setIsEditMode] = useState<boolean>(false);
-    const [selectedUser, setSelectedUser] = useState<User | null>(null);
+    const [selectedUser, setSelectedUser] = useState<User>({
+        id: 0,
+        username: '',
+        email: '',
+        firstName: '',
+        lastName: '',
+        phone: '',
+        password: '',
+        role: 'user',
+    });
     const [error, setError] = useState<string>("");
-    const [password, setPassword] = useState<string>("");
     const [confirmPassword, setConfirmPassword] = useState<string>("");
+    const [errors, setErrors] = useState({
+        username: '',
+        email: '',
+        role: '',
+        password: '',
+    });
 
     useEffect(() => {
         fetch("/api/auth/users")
@@ -30,18 +48,54 @@ export default function UsersPage() {
             });
     }, []);
 
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const { name, value } = e.target;
+        setSelectedUser(prev => ({ ...prev, [name]: value }));
+        setErrors((prev) => ({...prev, [name]: ''}));
+    };
+
+    const validateUserForm = () => {
+        let isValid = true;
+        const newErrors = {
+            username: '',
+            email: '',
+            role: '',
+            password: '',
+        };
+
+        if (!selectedUser?.username?.trim()) {
+            newErrors.username = 'Username is required.';
+            isValid = false;
+        }
+        if (!selectedUser?.email?.trim()) {
+            newErrors.email = 'Email is required.';
+            isValid = false;
+        }
+        if (!selectedUser?.role) {
+            newErrors.role = 'Role is required.';
+            isValid = false;
+        }
+        if (!selectedUser?.password?.trim()) {
+            newErrors.password = 'Password is required.';
+            isValid = false;
+        }
+
+        setErrors(newErrors);
+        return isValid;
+    };
+
     const handleSaveUser = async () => {
-        if (password !== confirmPassword) {
+
+        if (!validateUserForm()) {
+            return false;
+        }
+
+        if (selectedUser.password !== confirmPassword) {
             setError("Passwords do not match.");
             return;
         }
 
         try {
-            const newUser = {
-                ...selectedUser,
-                password,
-            };
-
             const method = isEditMode ? "PUT" : "POST";
             const url = isEditMode
                 ? `/api/auth/users/${selectedUser?.id}`
@@ -52,7 +106,15 @@ export default function UsersPage() {
                 headers: {
                     "Content-Type": "application/json",
                 },
-                body: JSON.stringify(newUser),
+                body: JSON.stringify({
+                    email: selectedUser.email,
+                    username: selectedUser.username,
+                    firstname: selectedUser.firstName,
+                    lastname: selectedUser.lastName,
+                    phone: selectedUser.phone,
+                    role: selectedUser.role,
+                    password: selectedUser.password,
+                }),
             });
 
             if (response.ok) {
@@ -94,10 +156,24 @@ export default function UsersPage() {
     };
 
     const resetForm = () => {
-        setSelectedUser(null);
-        setPassword("");
+        setSelectedUser({
+            id: 0,
+            username: '',
+            email: '',
+            firstName: '',
+            lastName: '',
+            phone: '',
+            password: '',
+            role: 'user',
+        });
         setConfirmPassword("");
         setError("");
+        setErrors({
+            username: '',
+            email: '',
+            role: '',
+            password: '',
+        });
     };
 
     const handleAddUser = () => {
@@ -107,10 +183,10 @@ export default function UsersPage() {
     };
 
     const handleEditUser = (user: User) => {
+        console.log(user);
         setSelectedUser(user);
         setIsEditMode(true);
         setShowModal(true);
-        setPassword("");
         setConfirmPassword("");
         setError("");
     };
@@ -171,7 +247,7 @@ export default function UsersPage() {
             </Table>
 
             {/* Modal for Adding/Editing Users */}
-            <Modal show={showModal} onHide={() => setShowModal(false)}>
+            <Modal show={showModal} onHide={() => setShowModal(false)} size="lg">
                 <Modal.Header closeButton>
                     <Modal.Title>{isEditMode ? "Edit User" : "Add User"}</Modal.Title>
                 </Modal.Header>
@@ -182,31 +258,62 @@ export default function UsersPage() {
                             <Form.Label>Username</Form.Label>
                             <Form.Control
                                 type="text"
+                                name="username"
                                 placeholder="Enter username"
                                 value={selectedUser?.username || ""}
-                                onChange={(e) =>
-                                    setSelectedUser((prevUser) =>
-                                        prevUser
-                                            ? { ...prevUser, username: e.target.value }
-                                            : { id: 0, username: e.target.value, email: "", role: "user" }
-                                    )
-                                }
+                                onChange={handleChange}
+                                isInvalid={!!errors.username}
                             />
+                            <Form.Control.Feedback type="invalid">
+                                {errors.username}
+                            </Form.Control.Feedback>
                         </Form.Group>
 
                         <Form.Group controlId="formEmail" className="mb-3">
                             <Form.Label>Email</Form.Label>
                             <Form.Control
                                 type="email"
+                                name="email"
                                 placeholder="Enter email"
                                 value={selectedUser?.email || ""}
-                                onChange={(e) =>
-                                    setSelectedUser((prevUser) =>
-                                        prevUser
-                                            ? { ...prevUser, email: e.target.value }
-                                            : { id: 0, username: "", email: e.target.value, role: "user" }
-                                    )
-                                }
+                                onChange={handleChange}
+                                isInvalid={!!errors.email}
+                            />
+                            <Form.Control.Feedback type="invalid">
+                                {errors.email}
+                            </Form.Control.Feedback>
+                        </Form.Group>
+
+                        <Form.Group controlId="formFirstName" className="mb-3">
+                            <Form.Label>First Name</Form.Label>
+                            <Form.Control
+                                type="text"
+                                name="firstName"
+                                placeholder="Enter first name"
+                                value={selectedUser?.firstName || ""}
+                                onChange={handleChange}
+                            />
+                        </Form.Group>
+
+                        <Form.Group controlId="formLastName" className="mb-3">
+                            <Form.Label>Last Name</Form.Label>
+                            <Form.Control
+                                type="text"
+                                name="lastName"
+                                placeholder="Enter last name"
+                                value={selectedUser?.lastName || ""}
+                                onChange={handleChange}
+                            />
+                        </Form.Group>
+
+                        <Form.Group controlId="formPhone" className="mb-3">
+                            <Form.Label>Phone</Form.Label>
+                            <Form.Control
+                                type="text"
+                                name="phone"
+                                placeholder="Enter phone number"
+                                value={selectedUser?.phone || ""}
+                                onChange={handleChange}
                             />
                         </Form.Group>
 
@@ -214,28 +321,32 @@ export default function UsersPage() {
                             <Form.Label>Role</Form.Label>
                             <Form.Select
                                 value={selectedUser?.role || "user"}
-                                onChange={(e) =>
-                                    setSelectedUser((prevUser) =>
-                                        prevUser
-                                            ? { ...prevUser, role: e.target.value }
-                                            : { id: 0, username: "", email: "", role: e.target.value }
-                                    )
-                                }
+                                name="role"
+                                onChange={handleChange}
+                                isInvalid={!!errors.role}
                             >
                                 <option value="super-admin">Super Admin</option>
                                 <option value="admin">Admin</option>
                                 <option value="user">User</option>
                             </Form.Select>
+                            <Form.Control.Feedback type="invalid">
+                                {errors.role}
+                            </Form.Control.Feedback>
                         </Form.Group>
 
                         <Form.Group controlId="formPassword" className="mb-3">
                             <Form.Label>Password</Form.Label>
                             <Form.Control
                                 type="password"
+                                name="password"
                                 placeholder="Enter password"
-                                value={password}
-                                onChange={(e) => setPassword(e.target.value)}
+                                value={selectedUser?.password || ''}
+                                onChange={handleChange}
+                                isInvalid={!!errors.password}
                             />
+                            <Form.Control.Feedback type="invalid">
+                                {errors.password}
+                            </Form.Control.Feedback>
                         </Form.Group>
 
                         <Form.Group controlId="formConfirmPassword" className="mb-3">

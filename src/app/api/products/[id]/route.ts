@@ -1,52 +1,52 @@
 // app/api/products/[id]/route.ts
-import { NextResponse } from 'next/server';
-import { join } from 'path';
-import { mkdir, writeFile, unlink } from 'fs/promises';
-import prisma from '@/lib/prisma';
-import { existsSync } from 'fs';
+import {NextResponse} from 'next/server';
+import {join} from 'path';
+import {mkdir, writeFile, unlink} from 'fs/promises';
+import prisma from '@/lib/prisma/prisma';
+import {existsSync} from 'fs';
 
-export async function DELETE(request: Request, { params }: { params: { id: string } }) {
+export async function DELETE(request: Request, {params}: { params: { id: string } }) {
     try {
         const productId = parseInt(await params.id, 10);
 
         if (isNaN(productId)) {
-            return NextResponse.json({ error: 'Invalid product ID' }, { status: 400 });
+            return NextResponse.json({error: 'Invalid product ID'}, {status: 400});
         }
 
         // Delete the product from the database
         await prisma.product.delete({
-            where: { id: productId },
+            where: {id: productId},
         });
 
-        return NextResponse.json({ message: 'Product deleted successfully' }, { status: 200 });
+        return NextResponse.json({message: 'Product deleted successfully'}, {status: 200});
     } catch (error) {
         console.error('Error deleting user:', error);
-        return NextResponse.json({ error: 'Failed to delete Product' }, { status: 500 });
+        return NextResponse.json({error: 'Failed to delete Product'}, {status: 500});
     }
 }
 
-export async function PUT(request: Request, { params }: { params: { id: string } }) {
+export async function PUT(request: Request, {params}: { params: { id: string } }) {
     try {
         const id = Number(params.id);
         if (isNaN(id)) {
-            return NextResponse.json({ error: "Invalid product ID" }, { status: 400 });
+            return NextResponse.json({error: "Invalid product ID"}, {status: 400});
         }
 
         // Verify product exists
         const existingProduct = await prisma.product.findUnique({
-            where: { id },
-            include: { images: true, documents: true }
+            where: {id},
+            include: {images: true, documents: true}
         });
 
         if (!existingProduct) {
-            return NextResponse.json({ error: "Product not found" }, { status: 404 });
+            return NextResponse.json({error: "Product not found"}, {status: 404});
         }
 
         const formData = await request.formData();
         const userId = request.headers.get("x-user-id");
 
         if (!userId) {
-            return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+            return NextResponse.json({error: "Unauthorized"}, {status: 401});
         }
 
         // Extract form data
@@ -61,8 +61,8 @@ export async function PUT(request: Request, { params }: { params: { id: string }
         // Validate required fields
         if (!title || !description || !productStatus) {
             return NextResponse.json(
-                { error: "Missing required fields" },
-                { status: 400 }
+                {error: "Missing required fields"},
+                {status: 400}
             );
         }
 
@@ -72,28 +72,30 @@ export async function PUT(request: Request, { params }: { params: { id: string }
             "public/uploads/products",
             `product-${id}`
         );
-        await mkdir(productFolder, { recursive: true });
+        await mkdir(productFolder, {recursive: true});
 
         // Helper function to process files
         const processFiles = async (files: File[], existingFiles: any[], type: 'images' | 'documents') => {
             const newPaths: string[] = [];
 
             // Delete existing files from disk
-            for (const file of existingFiles) {
-                const filePath = join(process.cwd(), 'public', file.url);
-                if (existsSync(filePath)) {
-                    await unlink(filePath);
+            if (files.length > 0) {
+                for (const file of existingFiles) {
+                    const filePath = join(process.cwd(), 'public', file.url);
+                    if (existsSync(filePath)) {
+                        await unlink(filePath);
+                    }
                 }
-            }
 
-            // Save new files
-            for (const file of files) {
-                if (file.size > 0) { // Check if file is not empty
-                    const buffer = await file.arrayBuffer();
-                    const fileName = `${Date.now()}-${file.name}`;
-                    const filePath = join(productFolder, fileName);
-                    await writeFile(filePath, Buffer.from(buffer));
-                    newPaths.push(`/uploads/products/product-${id}/${fileName}`);
+                // Save new files
+                for (const file of files) {
+                    if (file.size > 0) { // Check if file is not empty
+                        const buffer = await file.arrayBuffer();
+                        const fileName = `${Date.now()}-${file.name}`;
+                        const filePath = join(productFolder, fileName);
+                        await writeFile(filePath, Buffer.from(buffer));
+                        newPaths.push(`/uploads/products/product-${id}/${fileName}`);
+                    }
                 }
             }
 
@@ -132,33 +134,34 @@ export async function PUT(request: Request, { params }: { params: { id: string }
         if (imageUrls.length > 0) {
             updateData.images = {
                 deleteMany: {},
-                create: imageUrls.map(url => ({ url })),
+                create: imageUrls.map(url => ({url})),
             };
         }
         // Only update documents if there are new document URLs
         if (documentUrls.length > 0) {
             updateData.documents = {
                 deleteMany: {},
-                create: documentUrls.map(url => ({ url })),
+                create: documentUrls.map(url => ({url})),
             };
         }
         // Update product in database
         const updatedProduct = await prisma.product.update({
-            where: { id },
+            where: {id},
             data: updateData,
             include: {
                 images: true,
                 documents: true,
+                units: true,
             },
         });
 
-        return NextResponse.json(updatedProduct, { status: 200 });
+        return NextResponse.json(updatedProduct, {status: 200});
 
     } catch (error) {
         console.error("Update error:", error);
         return NextResponse.json(
-            { error: "Internal server error" },
-            { status: 500 }
+            {error: "Internal server error"},
+            {status: 500}
         );
     }
 }

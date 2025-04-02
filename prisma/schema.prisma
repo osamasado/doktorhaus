@@ -16,6 +16,9 @@ generator client {
 
 model User {
   id        Int      @id @default(autoincrement())
+  firstName  String?
+  lastName  String?
+  phone     String?
   username  String   @unique
   email     String   @unique
   password  String
@@ -27,6 +30,7 @@ model User {
   sessions  Session[]
   productsCreated Product[] @relation("CreatedProducts")
   productsUpdated Product[] @relation("UpdatedProducts")
+  bookings        Booking[]
 }
 
 model Session {
@@ -100,6 +104,7 @@ model Product {
   sliderImage      String?
   images           ProductImage[]
   documents        ProductDocument[]
+  units            Unit[]
   createdAt        DateTime       @default(now())
   updatedAt        DateTime       @updatedAt
 
@@ -131,7 +136,7 @@ model Page {
   title       String
   description String?
   sections    Section[]
-   link       String    @unique
+  link       String    @unique
   createdAt   DateTime    @default(now())
   updatedAt   DateTime    @updatedAt
 }
@@ -146,4 +151,41 @@ model Section {
   page      Page     @relation(fields: [pageId], references: [id])
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+model Unit {
+  id          Int      @id @default(autoincrement())
+  name        String
+  description String?
+  status      UnitStatus @default(AVAILABLE)
+  product     Product   @relation(fields: [productId], references: [id])
+  productId   Int
+  bookings    Booking[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Booking {
+  id        Int      @id @default(autoincrement())
+  unit      Unit     @relation(fields: [unitId], references: [id])
+  unitId    Int
+  user      User     @relation(fields: [userId], references: [id])
+  userId    Int
+  status    BookingStatus @default(PENDING)
+  date      DateTime @default(now())
+  notes     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+enum UnitStatus {
+  AVAILABLE
+  BOOKED
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  COMPLETED
 }

@@ -1,0 +1,12 @@
+.unit-card {
+    transition: transform 0.2s ease;
+}
+
+.unit-card:hover {
+    transform: translateY(-5px);
+}
+
+.unit-badge {
+    font-size: 0.8rem;
+    padding: 0.35em 0.65em;
+}

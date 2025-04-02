@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { Button, Modal, Form, Table } from "react-bootstrap";
-import { BsPencilSquare, BsTrash, BsPlus } from "react-icons/bs";
+import React, {useState, useEffect} from "react";
+import {Button, Modal, Form, Table, Tab, Tabs, Alert} from "react-bootstrap";
+import {BsPencilSquare, BsTrash, BsPlus, BsBox} from "react-icons/bs";
 import {RichTextEditor} from '@/components/admin';
+import UnitFormModal from "../../../../components/admin/UnitFormModal";
 
 type Product = {
     id: number;
@@ -14,6 +15,7 @@ type Product = {
     sliderImage: string | null;
     images: ProductImage[];
     documents: ProductDocument[];
+    units: Unit[];
     createdAt: string;
     updatedAt: string;
 };
@@ -28,14 +30,45 @@ type ProductDocument = {
     url: string;
 };
 
+type Unit = {
+    id: number;
+    name: string;
+    description: string | null;
+    status: string;
+    productId: number;
+    createdAt: string;
+    updatedAt: string;
+};
+
+const unitStatusMap = {
+    AVAILABLE: 'Available',
+    BOOKED: 'Booked'
+};
+
+const productStatusMap = {
+    DRAFT: 'Draft',
+    CONFIRMED: 'Confirmed',
+    CLOSED: 'Closed'
+};
+
 export default function ProductsPage() {
     const [products, setProducts] = useState<Product[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
-    const [showModal, setShowModal] = useState<boolean>(false);
+    const [showProductModal, setShowProductModal] = useState<boolean>(false);
+    const [showUnitModal, setShowUnitModal] = useState<boolean>(false);
     const [isEditMode, setIsEditMode] = useState<boolean>(false);
-    const [selectedProduct, setSelectedProduct] = useState<Product | null>( null);
-    const [errors, setErrors] = useState({ title: '', shortDescription: '', description: '', status: '' });
+    const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+    const [selectedUnit, setSelectedUnit] = useState<Unit | null>(null);
+    const [errors, setErrors] = useState({
+        title: '',
+        shortDescription: '',
+        description: '',
+        status: '',
+        unitName: '',
+        unitStatus: ''
+    });
     const [saveError, setSaveError] = useState<string>('');
+    const [activeTab, setActiveTab] = useState<string>('product');
 
     const [sliderImage, setSliderImage] = useState<File | null>(null);
     const [sliderImagePreview, setSliderImagePreview] = useState<string | null>(null);
@@ -43,30 +76,51 @@ export default function ProductsPage() {
     const [documents, setDocuments] = useState<File[]>([]);
     const [imagesPreview, setImagesPreview] = useState([]);
     const [documentsPreview, setDocumentsPreview] = useState([]);
+    const [isSavingUnit, setIsSavingUnit] = useState(false);
 
-    // Fetch products from the API
+
+    // Fetch products with their units from the API
     useEffect(() => {
-        fetch("/api/products")
-            .then((res) => res.json())
-            .then((data) => {
-                setProducts(data);
-                setLoading(false);
-            });
+        fetchProducts();
     }, []);
+
+    const fetchProducts = async () => {
+        try {
+            const response = await fetch("/api/products");
+
+            if (!response.ok) {
+                throw new Error('Failed to fetch products');
+            }
+
+            const data = await response.json();
+
+            // Ensure we have an array before setting state
+            if (Array.isArray(data)) {
+                setProducts(data);
+            } else {
+                console.error('Expected array but got:', data);
+                setProducts([]);
+            }
+
+            setLoading(false);
+        } catch (error) {
+            console.error("Error fetching products:", error);
+            setProducts([]); // Set to empty array on error
+            setLoading(false);
+        }
+    };
 
     // Handle slider image selection
     const handleSliderImageChange = (e) => {
         const file = e.target.files?.[0];
         if (file) {
             setSliderImage(file);
-            setSliderImagePreview(URL.createObjectURL(file)); // Generate preview URL
+            setSliderImagePreview(URL.createObjectURL(file));
         }
     };
 
     const handleImagesChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const files = Array.from(e.target.files); // Convert FileList to array
-
-        // Generate preview URLs
+        const files = Array.from(e.target.files);
         const previewUrls = files.map((file) => ({
             name: file.name,
             url: URL.createObjectURL(file),
@@ -76,9 +130,7 @@ export default function ProductsPage() {
     };
 
     const handleDocumentsChange = (e) => {
-        const files = Array.from(e.target.files); // Convert FileList to array
-
-        // Generate preview URLs
+        const files = Array.from(e.target.files);
         const previewUrls = files.map((file) => ({
             name: file.name,
             url: URL.createObjectURL(file),
@@ -90,19 +142,15 @@ export default function ProductsPage() {
     // Handle saving a product (create or update)
     const handleSaveProduct = async (event: React.FormEvent) => {
         event.preventDefault();
-        if(!validateProductForm()) {
+        if (!validateProductForm()) {
             return false;
         }
 
         const formData = new FormData();
-
-        // Ensure selectedProduct is never null before using it
-        const productData = selectedProduct;
-
-        formData.append("title", productData.title || "");
-        formData.append("description", productData.description || "");
-        formData.append("shortDescription", productData.shortDescription || "");
-        formData.append("productStatus", productData.productStatus || "DRAFT");
+        formData.append("title", selectedProduct?.title || "");
+        formData.append("description", selectedProduct?.description || "");
+        formData.append("shortDescription", selectedProduct?.shortDescription || "");
+        formData.append("productStatus", selectedProduct?.productStatus || "DRAFT");
 
         if (sliderImage) {
             formData.append("sliderImage", sliderImage);
@@ -115,18 +163,19 @@ export default function ProductsPage() {
             ? `/api/products/${selectedProduct?.id}`
             : "/api/products";
 
-        const response = await fetch(url, {
-            method,
-            body: formData,
-        });
+        try {
+            const response = await fetch(url, {
+                method,
+                body: formData,
+            });
 
-        if (!response.ok) {
-            const data = await response.json();
-            setSaveError(data.message || "Failed to save product.");
-        } else {
+            if (!response.ok) {
+                const data = await response.json();
+                setSaveError(data.message || "Failed to save product.");
+                return;
+            }
+
             const savedProduct = await response.json();
-            console.log("Saved success:", savedProduct);
-
             if (isEditMode) {
                 setProducts((prevProducts) =>
                     prevProducts.map((product) =>
@@ -137,11 +186,13 @@ export default function ProductsPage() {
                 setProducts((prevProducts) => [...prevProducts, savedProduct]);
             }
 
-            setShowModal(false);
+            setShowProductModal(false);
             resetForm();
+        } catch (error) {
+            console.error("Error saving product:", error);
+            setSaveError("Failed to save product.");
         }
     };
-
     // Handle deleting a product
     const handleDeleteProduct = async (id: number) => {
         try {
@@ -157,9 +208,112 @@ export default function ProductsPage() {
         }
     };
 
+    // Handle saving a unit
+    const handleSaveUnit = async (unitData: UnitFormData, unitId?: number) => {
+        setIsSavingUnit(true);
+        try {
+            const url = unitId ? `/api/units?id=${unitId}` : '/api/units';
+            const method = unitId ? 'PUT' : 'POST';
+
+            const response = await fetch(url, {
+                method,
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    ...unitData,
+                    productId: selectedProduct?.id
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error('Failed to save unit');
+            }
+
+            const savedUnit = await response.json();
+
+            // Update both the products array and selectedProduct
+            setProducts(prevProducts => {
+                return prevProducts.map(product => {
+                    if (product.id === selectedProduct?.id) {
+                        const updatedUnits = unitId
+                            ? product.units.map(unit => unit.id === unitId ? savedUnit : unit)
+                            : [...product.units, savedUnit];
+
+                        return {
+                            ...product,
+                            units: updatedUnits
+                        };
+                    }
+                    return product;
+                });
+            });
+
+            // Also update the selectedProduct if it's currently selected
+            setSelectedProduct(prev => {
+                if (!prev || prev.id !== selectedProduct?.id) return prev;
+
+                return {
+                    ...prev,
+                    units: unitId
+                        ? prev.units.map(u => u.id === unitId ? savedUnit : u)
+                        : [...prev.units, savedUnit]
+                };
+            });
+
+            setShowUnitModal(false);
+            return savedUnit;
+        } catch (error) {
+            console.error("Error saving unit:", error);
+            setSaveError(error instanceof Error ? error.message : 'Failed to save unit');
+            throw error;
+        } finally {
+            setIsSavingUnit(false);
+        }
+    };
+
+    // Handle deleting a unit
+    const handleDeleteUnit = async (unitId: number) => {
+        try {
+            const response = await fetch(`/api/units?id=${unitId}`, {
+                method: "DELETE",
+            });
+
+            if (response.ok) {
+                // Update both the products array and selectedProduct
+                setProducts(prevProducts => {
+                    return prevProducts.map(product => {
+                        if (product.id === selectedProduct?.id) {
+                            return {
+                                ...product,
+                                units: product.units.filter(unit => unit.id !== unitId)
+                            };
+                        }
+                        return product;
+                    });
+                });
+
+                setSelectedProduct(prev => {
+                    if (!prev) return prev;
+                    return {
+                        ...prev,
+                        units: prev.units.filter(unit => unit.id !== unitId)
+                    };
+                });
+            }
+        } catch (error) {
+            console.error("Error deleting unit:", error);
+            setSaveError('Failed to delete unit');
+        }
+    };
+
+
+
+
     // Reset the form and modal state
     const resetForm = () => {
-        setSelectedProduct( {
+        setSelectedProduct({
+            id: 0,
             title: "",
             description: "",
             shortDescription: "",
@@ -167,6 +321,7 @@ export default function ProductsPage() {
             sliderImage: null,
             images: [],
             documents: [],
+            units: [],
             createdAt: "",
             updatedAt: "",
         });
@@ -176,71 +331,130 @@ export default function ProductsPage() {
         setImages([]);
         setDocuments([]);
         setSaveError("");
-        setErrors({title: '', shortDescription: '', description: '', status: ''});
+        setErrors({
+            title: '',
+            shortDescription: '',
+            description: '',
+            status: '',
+            unitName: '',
+            unitStatus: ''
+        });
     };
 
     // Open modal for adding a new product
     const handleAddProduct = () => {
         resetForm();
         setIsEditMode(false);
-        setShowModal(true);
+        setShowProductModal(true);
+        setActiveTab('product');
     };
 
     // Open modal for editing an existing product
     const handleEditProduct = (product: Product) => {
         setSelectedProduct(product);
         setIsEditMode(true);
-        // Set previews for existing files
         if (product.sliderImage) {
             setSliderImagePreview(product.sliderImage);
         }
         if (product.images?.length > 0) {
-            setImagesPreview(product.images.map((img) => ({ name: img.url.split("/").pop() || "", url: img.url })));
+            setImagesPreview(product.images.map((img) => ({name: img.url.split("/").pop() || "", url: img.url})));
         }
         if (product.documents?.length > 0) {
-            setDocumentsPreview(product.documents.map((doc) => ({ name: doc.url.split("/").pop() || "", url: doc.url })));
+            setDocumentsPreview(product.documents.map((doc) => ({name: doc.url.split("/").pop() || "", url: doc.url})));
         }
-        setShowModal(true);
+        setShowProductModal(true);
+        setActiveTab('product');
+    };
+
+    // Open modal for adding a new unit
+    const handleAddUnit = (product: Product) => {
+        setSelectedProduct(product);
+        setSelectedUnit({
+            id: 0,
+            name: "",
+            description: "",
+            status: "AVAILABLE",
+            productId: product.id,
+            createdAt: "",
+            updatedAt: "",
+        });
+        setShowUnitModal(true);
+    };
+
+    // Open modal for editing an existing unit
+    const handleEditUnit = (unit: Unit) => {
+        setSelectedUnit({
+            ...unit,
+            description: unit.description || "" // Ensure description is not null
+        });
+        setShowUnitModal(true);
     };
 
     const handelTitleChange = (e) => {
         const title = e.target.value;
-        setSelectedProduct((prevProduct) => ({ ...prevProduct, title: title }));
-        setErrors((prev) => ({ ...prev, title: '' }));
-    }
+        setSelectedProduct((prevProduct) => ({...prevProduct, title: title}));
+        setErrors((prev) => ({...prev, title: ''}));
+    };
+
     const handelShortDescriptionChange = (e) => {
         const description = e.target.value;
-        setSelectedProduct((prevProduct) => ({ ...prevProduct, shortDescription: description }));
-        setErrors((prev) => ({ ...prev, shortDescription: '' }));
-    }
+        setSelectedProduct((prevProduct) => ({...prevProduct, shortDescription: description}));
+        setErrors((prev) => ({...prev, shortDescription: ''}));
+    };
+
     const handleLongDescriptionChange = (content: { value: string }) => {
         const description = content.value;
-        setSelectedProduct((prevProduct) => ({ ...prevProduct, description: description }));
-        setErrors((prev) => ({ ...prev, description: '' }));
+        setSelectedProduct((prevProduct) => ({...prevProduct, description: description}));
+        setErrors((prev) => ({...prev, description: ''}));
     };
+
     const handelStatusChange = (e) => {
         const status = e.target.value;
-        setSelectedProduct((prevProduct) => ({ ...prevProduct, productStatus: status }));
-        setErrors((prev) => ({ ...prev, status: '' }));
-    }
+        setSelectedProduct((prevProduct) => ({...prevProduct, productStatus: status}));
+        setErrors((prev) => ({...prev, status: ''}));
+    };
+
+    const handleUnitNameChange = (e) => {
+        const name = e.target.value;
+        setSelectedUnit((prev) => ({...prev, name: name}));
+        setErrors((prev) => ({...prev, unitName: ''}));
+    };
+
+    const handleUnitDescriptionChange = (e) => {
+        const description = e.target.value;
+        setSelectedUnit((prev) => ({...prev, description: description}));
+    };
+
+    const handleUnitStatusChange = (e) => {
+        const status = e.target.value;
+        setSelectedUnit((prev) => ({...prev, status: status}));
+        setErrors((prev) => ({...prev, unitStatus: ''}));
+    };
 
     const validateProductForm = () => {
         let isValid = true;
-        const newErrors = { title: '', shortDescription: '', description: '', status: '' };
+        const newErrors = {
+            title: '',
+            shortDescription: '',
+            description: '',
+            status: '',
+            unitName: '',
+            unitStatus: ''
+        };
 
-        if (!selectedProduct.title.trim()) {
+        if (!selectedProduct?.title?.trim()) {
             newErrors.title = 'Title is required.';
             isValid = false;
         }
-        if (!selectedProduct.shortDescription.trim()) {
+        if (!selectedProduct?.shortDescription?.trim()) {
             newErrors.shortDescription = 'Short Description is required.';
             isValid = false;
         }
-        if (!selectedProduct.description.trim()) {
+        if (!selectedProduct?.description?.trim()) {
             newErrors.description = 'Description is required.';
             isValid = false;
         }
-        if (!selectedProduct.productStatus) {
+        if (!selectedProduct?.productStatus) {
             newErrors.status = 'Status is required.';
             isValid = false;
         }
@@ -249,7 +463,17 @@ export default function ProductsPage() {
         return isValid;
     };
 
+
     if (loading) return <p>Loading products...</p>;
+
+    // Add this check to handle cases where products isn't an array
+    if (!Array.isArray(products)) {
+        return (
+            <Alert variant="danger">
+                Failed to load products. Please try again later.
+            </Alert>
+        );
+    }
 
     return (
         <div>
@@ -259,23 +483,25 @@ export default function ProductsPage() {
                 className="mb-3"
                 onClick={handleAddProduct}
             >
-                Add New Product
+                <BsPlus/> Add New Product
             </Button>
             <Table striped bordered hover responsive>
                 <thead>
                 <tr>
                     <th>ID</th>
                     <th>Title</th>
+                    <th>Units</th>
                     <th>Status</th>
                     <th>Actions</th>
                 </tr>
                 </thead>
                 <tbody>
                 {products.map((product, index) => (
-                    <tr key={index +1}>
-                        <td>{index +1}</td>
+                    <tr key={product.id}>
+                        <td>{index + 1}</td>
                         <td>{product.title}</td>
-                        <td>{product.productStatus}</td>
+                        <td>{product.units?.length || 0}</td>
+                        <td>{productStatusMap[product.productStatus]}</td>
                         <td>
                             <Button
                                 variant="outline-primary"
@@ -284,7 +510,16 @@ export default function ProductsPage() {
                                 onClick={() => handleEditProduct(product)}
                                 title="Edit Product"
                             >
-                                <BsPencilSquare />
+                                <BsPencilSquare/>
+                            </Button>
+                            <Button
+                                variant="outline-success"
+                                size="sm"
+                                className="me-2"
+                                onClick={() => handleAddUnit(product)}
+                                title="Add Unit"
+                            >
+                                <BsBox/> <BsPlus/>
                             </Button>
                             <Button
                                 variant="outline-danger"
@@ -292,7 +527,7 @@ export default function ProductsPage() {
                                 onClick={() => handleDeleteProduct(product.id)}
                                 title="Delete Product"
                             >
-                                <BsTrash />
+                                <BsTrash/>
                             </Button>
                         </td>
                     </tr>
@@ -301,148 +536,216 @@ export default function ProductsPage() {
             </Table>
 
             {/* Modal for Adding/Editing Products */}
-            <Modal show={showModal} onHide={() => {setShowModal(false); setIsEditMode(false); setSelectedProduct(null);}} size="xl">
+            <Modal show={showProductModal} onHide={() => {
+                setShowProductModal(false);
+                setIsEditMode(false);
+                setSelectedProduct(null);
+            }} size="xl" scrollable>
                 <Modal.Header closeButton>
                     <Modal.Title>{isEditMode ? "Edit Product" : "Add Product"}</Modal.Title>
                 </Modal.Header>
                 <Modal.Body>
-                    {saveError && <p className="text-danger">{saveError}</p>}
-                    <Form>
-                        <Form.Group controlId="formName" className="mb-3">
-                            <Form.Label>Title</Form.Label>
-                            <Form.Control
-                                type="text"
-                                placeholder="Enter product title"
-                                value={selectedProduct?.title || ""}
-                                onChange={handelTitleChange}
-                                isInvalid={!!errors.title}
-                            />
-                            <Form.Control.Feedback type="invalid">
-                                {errors.title}
-                            </Form.Control.Feedback>
-                        </Form.Group>
+                    <Tabs
+                        activeKey={activeTab}
+                        onSelect={(k) => setActiveTab(k || 'product')}
+                        className="mb-3"
+                    >
+                        <Tab eventKey="product" title="Product Details">
+                            {saveError && <Alert variant="danger">{saveError}</Alert>}
+                            <Form>
+                                <Form.Group controlId="formName" className="mb-3">
+                                    <Form.Label>Title</Form.Label>
+                                    <Form.Control
+                                        type="text"
+                                        placeholder="Enter product title"
+                                        value={selectedProduct?.title || ""}
+                                        onChange={handelTitleChange}
+                                        isInvalid={!!errors.title}
+                                    />
+                                    <Form.Control.Feedback type="invalid">
+                                        {errors.title}
+                                    </Form.Control.Feedback>
+                                </Form.Group>
 
-                        <Form.Group controlId="formDescription" className="mb-3">
-                            <Form.Label>Description</Form.Label>
-                            <RichTextEditor
-                                markdown={selectedProduct?.description || ''}
-                                onChange={handleLongDescriptionChange}
-                                isInvalid={!!errors.description}
-                            />
-                        </Form.Group>
+                                <Form.Group controlId="formDescription" className="mb-3">
+                                    <Form.Label>Description</Form.Label>
+                                    <RichTextEditor
+                                        markdown={selectedProduct?.description || ''}
+                                        onChange={handleLongDescriptionChange}
+                                        isInvalid={!!errors.description}
+                                    />
+                                </Form.Group>
 
-                        <Form.Group controlId="formShortDescription" className="mb-3">
-                            <Form.Label>Short Description</Form.Label>
-                            <Form.Control
-                                as="textarea"
-                                rows={3}
-                                placeholder="Enter product Short description"
-                                value={selectedProduct?.shortDescription || ""}
-                                onChange={handelShortDescriptionChange}
-                                isInvalid={!!errors.shortDescription}
-                            />
-                            <Form.Text className="text-muted">
-                                This text will be displayed in the slider.
-                            </Form.Text>
-                            <Form.Control.Feedback type="invalid">
-                                {errors.shortDescription}
-                            </Form.Control.Feedback>
-                        </Form.Group>
+                                <Form.Group controlId="formShortDescription" className="mb-3">
+                                    <Form.Label>Short Description</Form.Label>
+                                    <Form.Control
+                                        as="textarea"
+                                        rows={3}
+                                        placeholder="Enter product Short description"
+                                        value={selectedProduct?.shortDescription || ""}
+                                        onChange={handelShortDescriptionChange}
+                                        isInvalid={!!errors.shortDescription}
+                                    />
+                                    <Form.Text className="text-muted">
+                                        This text will be displayed in the slider.
+                                    </Form.Text>
+                                    <Form.Control.Feedback type="invalid">
+                                        {errors.shortDescription}
+                                    </Form.Control.Feedback>
+                                </Form.Group>
 
-                        <div className="mb-3">
-                            <Form.Group controlId="formSliderImage" className="mb-3">
-                                <Form.Label>Slider Image</Form.Label>
-                                <Form.Control
-                                    type="file"
-                                    rows={3}
-                                    placeholder="Enter product slider Image"
-                                    // value={sliderImagePreview}
-                                    accept="image/*"
-                                    onChange={handleSliderImageChange}
-                                />
-                            </Form.Group>
-                            {sliderImagePreview && (
-                                <div className="mt-2">
-                                    <img src={sliderImagePreview} alt="Logo Preview" className="img-thumbnail" style={{ maxWidth: "200px" }} />
-                                </div>
-                            )}
-                        </div>
-
-                        <div className="mb-3">
-                            <Form.Group controlId="formImages" className="mb-3">
-                                <Form.Label>Product Images</Form.Label>
-                                <Form.Control
-                                    type="file"
-                                    multiple
-                                    accept="image/*"
-                                    onChange={handleImagesChange}
-                                />
-                            </Form.Group>
-
-                            {/* Preview Selected Images */}
-                            {imagesPreview.length > 0 && (
-                                <div className="mt-2 d-flex flex-wrap">
-                                    {imagesPreview.map((image, index) => (
-                                        <div key={index} className="me-2 mb-2">
-                                            <img
-                                                src={image.url}
-                                                alt={image.name}
-                                                className="img-thumbnail"
-                                                style={{ maxWidth: "150px", maxHeight: "150px" }}
-                                            />
+                                <div className="mb-3">
+                                    <Form.Group controlId="formSliderImage" className="mb-3">
+                                        <Form.Label>Slider Image</Form.Label>
+                                        <Form.Control
+                                            type="file"
+                                            rows={3}
+                                            placeholder="Enter product slider Image"
+                                            accept="image/*"
+                                            onChange={handleSliderImageChange}
+                                        />
+                                    </Form.Group>
+                                    {sliderImagePreview && (
+                                        <div className="mt-2">
+                                            <img src={sliderImagePreview} alt="Logo Preview" className="img-thumbnail"
+                                                 style={{maxWidth: "200px"}}/>
                                         </div>
-                                    ))}
+                                    )}
                                 </div>
-                            )}
-                        </div>
 
-                        <div className="mb-3">
-                            <Form.Group controlId="formDocuments" className="mb-3">
-                                <Form.Label>Product Documents</Form.Label>
-                                <Form.Control
-                                    type="file"
-                                    multiple
-                                    accept="application/pdf"
-                                    onChange={handleDocumentsChange}
-                                />
-                            </Form.Group>
+                                <div className="mb-3">
+                                    <Form.Group controlId="formImages" className="mb-3">
+                                        <Form.Label>Product Images</Form.Label>
+                                        <Form.Control
+                                            type="file"
+                                            multiple
+                                            accept="image/*"
+                                            onChange={handleImagesChange}
+                                        />
+                                    </Form.Group>
 
-                            {/* Preview Selected Images */}
-                            {documentsPreview.length > 0 && (
-                                <div className="mt-2">
-                                    <h6>Selected PDFs:</h6>
-                                    <ul>
-                                        {documentsPreview.map((pdf, index) => (
-                                            <li key={index}>
-                                                <a href={pdf.url} target="_blank" rel="noopener noreferrer">
-                                                    {pdf.name}
-                                                </a>
-                                            </li>
+                                    {imagesPreview.length > 0 && (
+                                        <div className="mt-2 d-flex flex-wrap">
+                                            {imagesPreview.map((image, index) => (
+                                                <div key={index} className="me-2 mb-2">
+                                                    <img
+                                                        src={image.url}
+                                                        alt={image.name}
+                                                        className="img-thumbnail"
+                                                        style={{maxWidth: "150px", maxHeight: "150px"}}
+                                                    />
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
+                                </div>
+
+                                <div className="mb-3">
+                                    <Form.Group controlId="formDocuments" className="mb-3">
+                                        <Form.Label>Product Documents</Form.Label>
+                                        <Form.Control
+                                            type="file"
+                                            multiple
+                                            accept="application/pdf"
+                                            onChange={handleDocumentsChange}
+                                        />
+                                    </Form.Group>
+
+                                    {documentsPreview.length > 0 && (
+                                        <div className="mt-2">
+                                            <h6>Selected PDFs:</h6>
+                                            <ul>
+                                                {documentsPreview.map((pdf, index) => (
+                                                    <li key={index}>
+                                                        <a href={pdf.url} target="_blank" rel="noopener noreferrer">
+                                                            {pdf.name}
+                                                        </a>
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        </div>
+                                    )}
+                                </div>
+
+                                <Form.Group controlId="formProductStatus" className="mb-3">
+                                    <Form.Label>Status</Form.Label>
+                                    <Form.Select
+                                        value={selectedProduct?.productStatus || "DRAFT"}
+                                        onChange={handelStatusChange}
+                                        isInvalid={!!errors.status}
+                                    >
+                                        <option value="DRAFT">Draft</option>
+                                        <option value="CONFIRMED">Confirmed</option>
+                                        <option value="CLOSED">Closed</option>
+                                    </Form.Select>
+                                    <Form.Control.Feedback type="invalid">
+                                        {errors.status}
+                                    </Form.Control.Feedback>
+                                </Form.Group>
+                            </Form>
+                        </Tab>
+                        {isEditMode && (
+                            <Tab eventKey="units" title="Units">
+                                <div className="d-flex justify-content-between align-items-center mb-3">
+                                    <h5>Product Units</h5>
+                                    <Button
+                                        variant="success"
+                                        size="sm"
+                                        onClick={() => handleAddUnit(selectedProduct!)}
+                                    >
+                                        <BsPlus/> Add Unit
+                                    </Button>
+                                </div>
+                                {selectedProduct?.units?.length ? (
+                                    <Table striped bordered hover>
+                                        <thead>
+                                        <tr>
+                                            <th>Name</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                        </thead>
+                                        <tbody>
+                                        {selectedProduct.units.map((unit) => (
+                                            <tr key={unit.id}>
+                                                <td>{unit.name}</td>
+                                                <td>{unitStatusMap[unit.status]}</td>
+                                                <td>
+                                                    <Button
+                                                        variant="outline-primary"
+                                                        size="sm"
+                                                        className="me-2"
+                                                        onClick={() => handleEditUnit(unit)}
+                                                        title="Edit Unit"
+                                                    >
+                                                        <BsPencilSquare/>
+                                                    </Button>
+                                                    <Button
+                                                        variant="outline-danger"
+                                                        size="sm"
+                                                        onClick={() => handleDeleteUnit(unit.id)}
+                                                        title="Delete Unit"
+                                                    >
+                                                        <BsTrash/>
+                                                    </Button>
+                                                </td>
+                                            </tr>
                                         ))}
-                                    </ul>
-                                </div>
-                            )}
-                        </div>
-
-                        <Form.Group controlId="formProductStatus" className="mb-3">
-                            <Form.Label>Status</Form.Label>
-                            <Form.Select
-                                value={selectedProduct?.productStatus || "DRAFT"}
-                                onChange={handelStatusChange}
-                                isInvalid={!!errors.status}
-                            >
-                                <option value="DRAFT">Draft</option>
-                                <option value="CONFIRMED">Confirmed</option>
-                                <option value="CLOSED">Closed</option>
-                            </Form.Select>
-                            <Form.Control.Feedback type="invalid">
-                                {errors.status}
-                            </Form.Control.Feedback>
-                        </Form.Group>
-                    </Form>
+                                        </tbody>
+                                    </Table>
+                                ) : (
+                                    <Alert variant="info">No units found for this product.</Alert>
+                                )}
+                            </Tab>
+                        )}
+                    </Tabs>
                 </Modal.Body>
                 <Modal.Footer>
-                    <Button variant="secondary" onClick={() => {setShowModal(false); setIsEditMode(false); setSelectedProduct(null);}}>
+                    <Button variant="secondary" onClick={() => {
+                        setShowProductModal(false);
+                        setIsEditMode(false);
+                        setSelectedProduct(null);
+                    }}>
                         Close
                     </Button>
                     <Button variant="primary" onClick={handleSaveProduct}>
@@ -450,6 +753,19 @@ export default function ProductsPage() {
                     </Button>
                 </Modal.Footer>
             </Modal>
+
+            <UnitFormModal
+                show={showUnitModal}
+                onHide={() => {
+                    setShowUnitModal(false);
+                    setSelectedUnit(null);
+                }}
+                productId={selectedProduct?.id || 0}
+                onSave={handleSaveUnit}
+                onDelete={selectedUnit?.id ? handleDeleteUnit : undefined}
+                existingUnit={selectedUnit}
+                isSavingUnit={isSavingUnit}
+            />
         </div>
     );
 }

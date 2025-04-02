@@ -2,13 +2,12 @@
 import type { Metadata, ResolvingMetadata } from 'next'
 
 import { notFound } from 'next/navigation';
-import {getProductById} from "@/lib/api/products";
+import {getProductById} from "@/lib/controllers/productController";
 import ImageSlider from "@/components/frontend/ImageSlider";
 import RichTextRenderer from "@/components/frontend/RichTextRenderer";
-import Image from 'next/image';
-import ReactMarkdown from 'react-markdown';
 import ProductDocumentRenderer from "@/components/frontend/ProductDocumentRenderer";
-
+import React from "react";
+import ProductUnitsSection from "@/components/frontend/ProductUnitsSection";
 
 interface ProductPageParams {
     params: Promise<{ id: string }>;
@@ -44,7 +43,6 @@ export default async function Page({ params }: ProductPageParams) {
         image: image.url || '/public/default/slider/default-slide.jpg'
     }));
 
-    console.log('Osama',  product.documents);
 
     const documents: Document[] = product.documents.map(docs => ({
         id: docs.id.toString(),
@@ -52,6 +50,13 @@ export default async function Page({ params }: ProductPageParams) {
         url: docs.url,
         size: docs.size,
         type: docs.type
+    }));
+
+    const units: ProductUnit[] = product.units.map(unit => ({
+        id: unit.id.toString(),
+        name: unit.name,
+        description: unit.description,
+        status: unit.status
     }));
 
 
@@ -73,6 +78,12 @@ export default async function Page({ params }: ProductPageParams) {
                     <RichTextRenderer content={product.description} />
                 </div>
             </section>
+
+            { (units.length > 0) && (
+                <div className="container py-4">
+                    <ProductUnitsSection units={units}></ProductUnitsSection>
+                </div>
+            )}
 
             { (documents.length > 0) && (
                 <section className="mb-12">

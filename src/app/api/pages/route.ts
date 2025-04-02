@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import prisma from "@/lib/prisma";
+import prisma from "@/lib/prisma/prisma";
 import {Section} from "@/lib/types"; // Make sure prisma client is initialized
 
 // GET all pages

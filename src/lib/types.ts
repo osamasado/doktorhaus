@@ -105,3 +105,15 @@ export interface PageContent {
     link: string;
 }
 
+export type Unit = {
+    id?: number;
+    name: string;
+    description?: string | null;
+    status: 'AVAILABLE' | 'BOOKED';
+    productId: number;
+    createdAt?: string;
+    updatedAt?: string;
+};
+
+export type UnitFormData = Omit<Unit, 'id' | 'createdAt' | 'updatedAt'>;
+

@@ -1,5 +1,5 @@
 // lib/api/pages.ts
-import prisma from "@/lib/prisma";
+import prisma from "@/lib/prisma/prisma";
 
 export async function getPageBySlug(slug: string) {
     // Convert "home" to "/" for the root page

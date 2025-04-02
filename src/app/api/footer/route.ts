@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { writeFile } from "fs/promises";
 import path from "path";
-import prisma from "@/lib/prisma";
+import prisma from "@/lib/prisma/prisma";
 
 // ✅ Function to save files locally
 async function saveFile(file: File) {

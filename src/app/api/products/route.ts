@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import prisma from "@/lib/prisma"; // Make sure prisma client is initialized
+import prisma from "@/lib/prisma/prisma";
 import { writeFile, mkdir } from "fs/promises";
 import { join } from "path";
 
@@ -7,11 +7,21 @@ import { join } from "path";
 export async function GET() {
     try {
         const products = await prisma.product.findMany({
-            include: { images: true, documents :true },
+            include: {
+                images: true,
+                documents: true,
+                units: true
+            }
         });
-        return NextResponse.json(products);
+
+        // Ensure we always return an array, even if empty
+        return NextResponse.json(products || []);
     } catch (error) {
-        return NextResponse.json({ error: 'Failed to fetch products' }, { status: 500 });
+        console.error('Error fetching products:', error);
+        return NextResponse.json(
+            { error: 'Failed to fetch products' },
+            { status: 500 }
+        );
     }
 }
 

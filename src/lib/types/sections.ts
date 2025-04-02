@@ -145,3 +145,10 @@ export interface LongTextSectionProps {
     textAlignment?: 'left' | 'center' | 'right';
     showReadMore?: boolean;
 }
+
+export type ProductUnit = {
+    id: string;
+    name: string;
+    description?: string | null;
+    status: string;
+};

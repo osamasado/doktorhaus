@@ -1,5 +1,5 @@
 import {NextResponse} from 'next/server';
-import prisma from '@/lib/prisma';
+import prisma from '@/lib/prisma/prisma';
 import bcrypt from 'bcryptjs';
 import { createOrUpdateSession } from '@/lib/session'
 

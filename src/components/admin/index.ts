@@ -9,3 +9,4 @@ export { default as ServiceSection } from "./ServiceSection";
 export { default as SectionForm } from "./SectionForm";
 export { default as ServiceForm } from "./ServiceForm";
 export { default as RichTextEditor } from "./RichTextEditor";
+export { default as UnitFormModal } from "./UnitFormModal";
