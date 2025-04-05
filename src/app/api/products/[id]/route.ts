@@ -1,27 +1,77 @@
 // app/api/products/[id]/route.ts
 import {NextResponse} from 'next/server';
 import {join} from 'path';
-import {mkdir, writeFile, unlink} from 'fs/promises';
+import {mkdir,readdir, rmdir , writeFile, unlink} from 'fs/promises';
 import prisma from '@/lib/prisma/prisma';
 import {existsSync} from 'fs';
 
-export async function DELETE(request: Request, {params}: { params: { id: string } }) {
+export async function DELETE(request: Request, { params }: { params: { id: string } }) {
     try {
-        const productId = parseInt(await params.id, 10);
+        const productId = parseInt(params.id);
+        const userId = request.headers.get("x-user-id");
 
-        if (isNaN(productId)) {
-            return NextResponse.json({error: 'Invalid product ID'}, {status: 400});
+        if (!userId) {
+            return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
         }
 
-        // Delete the product from the database
-        await prisma.product.delete({
-            where: {id: productId},
+        // First get the product with all related data
+        const product = await prisma.product.findUnique({
+            where: { id: productId },
+            include: {
+                images: true,
+                documents: true,
+                units: true // Include if you have units
+            }
         });
 
-        return NextResponse.json({message: 'Product deleted successfully'}, {status: 200});
+        if (!product) {
+            return NextResponse.json({ error: "Product not found" }, { status: 404 });
+        }
+
+        // Delete all related files from the filesystem
+        const productFolder = join(process.cwd(), "public", "uploads", "products", `product-${product.id}`);
+
+        // Delete all files in the folder
+        if (existsSync(productFolder)) {
+            // Delete all files in the directory
+            const files = await readdir(productFolder);
+            await Promise.all(files.map(file =>
+                unlink(join(productFolder, file))
+            ));
+
+            // Remove the directory itself
+            await rmdir(productFolder);
+        }
+
+        // Delete all related database records in a transaction
+        await prisma.$transaction([
+            // Delete all related units first if they exist
+            prisma.unit.deleteMany({
+                where: { productId: productId }
+            }),
+
+            // Then delete the product which will cascade delete images/documents
+            // if you have proper relations set up
+            // prisma.product.delete({
+            //     where: { id: productId }
+            // })
+
+            // If you don't have cascade delete, explicitly delete them:
+            prisma.ProductImage.deleteMany({
+                where: { productId: productId }
+            }),
+            prisma.ProductDocument.deleteMany({
+                where: { productId: productId }
+            }),
+            prisma.product.delete({
+                where: { id: productId }
+            })
+        ]);
+
+        return NextResponse.json({ message: "Product and all related data deleted successfully" }, { status: 200 });
     } catch (error) {
-        console.error('Error deleting user:', error);
-        return NextResponse.json({error: 'Failed to delete Product'}, {status: 500});
+        console.error("Failed to delete product:", error);
+        return NextResponse.json({ error: "Failed to delete product" }, { status: 500 });
     }
 }
 
@@ -54,6 +104,8 @@ export async function PUT(request: Request, {params}: { params: { id: string } }
         const description = formData.get("description")?.toString();
         const shortDescription = formData.get("shortDescription")?.toString();
         const productStatus = formData.get("productStatus")?.toString();
+        const withGarage = formData.get("withGarage") === "true"; // Convert to boolean
+        const withPark = formData.get("withPark") === "true";     // Convert to boolean
         const sliderImage = formData.get("sliderImage") as File | null;
         const images = formData.getAll("images") as File[];
         const documents = formData.getAll("documents") as File[];
@@ -79,7 +131,7 @@ export async function PUT(request: Request, {params}: { params: { id: string } }
             const newPaths: string[] = [];
 
             // Delete existing files from disk
-            if (files.length > 0) {
+            if (files.length > 0 && (type === 'images' || type === 'documents')) {
                 for (const file of existingFiles) {
                     const filePath = join(process.cwd(), 'public', file.url);
                     if (existsSync(filePath)) {
@@ -128,6 +180,8 @@ export async function PUT(request: Request, {params}: { params: { id: string } }
             description,
             shortDescription,
             productStatus,
+            withGarage,
+            withPark,
             sliderImage: sliderImageUrl,
         };
         // Only update images if there are new image URLs

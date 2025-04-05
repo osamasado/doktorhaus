@@ -1,5 +1,5 @@
 // app/products/[id]/page.tsx
-import type { Metadata, ResolvingMetadata } from 'next'
+import type { Metadata } from 'next'
 
 import { notFound } from 'next/navigation';
 import {getProductById} from "@/lib/controllers/productController";
@@ -14,7 +14,7 @@ interface ProductPageParams {
 }
 
 // Generate metadata
-export async function generateMetadata({ params }: ProductPageParams, parent: ResolvingMetadata) : Promise<Metadata> {
+export async function generateMetadata({ params }: ProductPageParams) : Promise<Metadata> {
     const { id } = await params;
 
     const product = await getProductById(id);
@@ -62,7 +62,7 @@ export default async function Page({ params }: ProductPageParams) {
 
     return (
         <div className="text-center">
-            <h1 className="text-4xl font-bold mb-4">{product.title}</h1>
+            {/*<h1 className="text-4xl font-bold mb-4">{product.title}</h1>*/}
             {/*{product.shortDescription && (*/}
             {/*    <p className="text-lg mb-8">{product.shortDescription}</p>*/}
             {/*)}*/}

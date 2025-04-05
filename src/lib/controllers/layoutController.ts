@@ -2,7 +2,10 @@ export async function getLayoutData() {
     try {
         const response = await fetch('/api/layout');
         if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
+            return NextResponse.json(
+                { error: `HTTP error! status: ${response.status}` },
+                { status: 400 }
+            );
         }
         return await response.json();
     } catch (error) {

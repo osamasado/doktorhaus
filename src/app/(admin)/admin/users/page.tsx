@@ -195,15 +195,13 @@ export default function UsersPage() {
 
     return (
         <div>
-            <h1>Manage Users</h1>
             <Button
                 variant="success"
                 className="mb-3 d-flex align-items-center justify-content-center"
-                style={{ width: "40px", height: "40px" }}
                 onClick={handleAddUser}
                 title="Add New User"
             >
-                <BsPlus size={50} style={{ fontSize: "50px" }}/>
+                <BsPlus/> Add New User
             </Button>
             <Table striped bordered hover responsive>
                 <thead>

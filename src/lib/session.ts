@@ -7,6 +7,10 @@ export async function createOrUpdateSession(userId: number) {
     let token = cookieStore.get('authToken')?.value;
     const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000); // 1 day
 
+    const user = await prisma.user.findUnique({
+        where: { id: userId },
+    });
+
     if (token) {
         // Check if the token exists and is valid in the database
         const existingSession = await prisma.session.findUnique({
@@ -53,6 +57,13 @@ export async function createOrUpdateSession(userId: number) {
         sameSite: 'lax',
         path: '/',
     });
+
+    cookieStore.set('userRole', user.role, {
+        httpOnly: true,
+        secure: true,
+        sameSite: 'lax',
+        path: '/',
+    });
 }
 
 export async function deleteSession() {
@@ -61,6 +72,7 @@ export async function deleteSession() {
 
     // Delete the session token from cookies
     cookieStore.delete('authToken');
+    cookieStore.delete('userRole');
 
     if (token) {
         // Remove the session from the database

@@ -18,6 +18,8 @@ type Product = {
     units: Unit[];
     createdAt: string;
     updatedAt: string;
+    withPark: boolean;
+    withGarage: boolean;
 };
 
 type ProductImage = {
@@ -89,7 +91,10 @@ export default function ProductsPage() {
             const response = await fetch("/api/products");
 
             if (!response.ok) {
-                throw new Error('Failed to fetch products');
+                return NextResponse.json(
+                    { error: 'Failed to fetch products' },
+                    { status: 400 }
+                );
             }
 
             const data = await response.json();
@@ -151,6 +156,8 @@ export default function ProductsPage() {
         formData.append("description", selectedProduct?.description || "");
         formData.append("shortDescription", selectedProduct?.shortDescription || "");
         formData.append("productStatus", selectedProduct?.productStatus || "DRAFT");
+        formData.append("withGarage", selectedProduct?.withGarage || false);
+        formData.append("withPark", selectedProduct?.withPark || false);
 
         if (sliderImage) {
             formData.append("sliderImage", sliderImage);
@@ -227,7 +234,10 @@ export default function ProductsPage() {
             });
 
             if (!response.ok) {
-                throw new Error('Failed to save unit');
+                return NextResponse.json(
+                    { error: 'Failed to save unit' },
+                    { status: 400 }
+                );
             }
 
             const savedUnit = await response.json();
@@ -322,6 +332,8 @@ export default function ProductsPage() {
             images: [],
             documents: [],
             units: [],
+            withGarage: false,
+            withPark: false,
             createdAt: "",
             updatedAt: "",
         });
@@ -414,22 +426,6 @@ export default function ProductsPage() {
         setErrors((prev) => ({...prev, status: ''}));
     };
 
-    const handleUnitNameChange = (e) => {
-        const name = e.target.value;
-        setSelectedUnit((prev) => ({...prev, name: name}));
-        setErrors((prev) => ({...prev, unitName: ''}));
-    };
-
-    const handleUnitDescriptionChange = (e) => {
-        const description = e.target.value;
-        setSelectedUnit((prev) => ({...prev, description: description}));
-    };
-
-    const handleUnitStatusChange = (e) => {
-        const status = e.target.value;
-        setSelectedUnit((prev) => ({...prev, status: status}));
-        setErrors((prev) => ({...prev, unitStatus: ''}));
-    };
 
     const validateProductForm = () => {
         let isValid = true;
@@ -492,6 +488,8 @@ export default function ProductsPage() {
                     <th>Title</th>
                     <th>Units</th>
                     <th>Status</th>
+                    <th>Garage</th>
+                    <th>Park</th>
                     <th>Actions</th>
                 </tr>
                 </thead>
@@ -502,6 +500,8 @@ export default function ProductsPage() {
                         <td>{product.title}</td>
                         <td>{product.units?.length || 0}</td>
                         <td>{productStatusMap[product.productStatus]}</td>
+                        <td>{product.withGarage ? 'Yes' : 'No'}</td>
+                        <td>{product.withPark ? 'Yes' : 'No' }</td>
                         <td>
                             <Button
                                 variant="outline-primary"
@@ -592,6 +592,33 @@ export default function ProductsPage() {
                                     <Form.Control.Feedback type="invalid">
                                         {errors.shortDescription}
                                     </Form.Control.Feedback>
+                                </Form.Group>
+
+                                <Form.Group className="mb-3">
+                                    <Form.Label>Booking Options</Form.Label>
+                                    <div>
+                                        <Form.Check
+                                            type="checkbox"
+                                            id="withPark"
+                                            label="Includes Parking"
+                                            checked={selectedProduct?.withPark || false}
+                                            onChange={(e) => setSelectedProduct({
+                                                ...selectedProduct,
+                                                withPark: e.target.checked
+                                            })}
+                                            className="mb-2"
+                                        />
+                                        <Form.Check
+                                            type="checkbox"
+                                            id="withGarage"
+                                            label="Includes Garage"
+                                            checked={selectedProduct?.withGarage || false}
+                                            onChange={(e) => setSelectedProduct({
+                                                ...selectedProduct,
+                                                withGarage: e.target.checked
+                                            })}
+                                        />
+                                    </div>
                                 </Form.Group>
 
                                 <div className="mb-3">

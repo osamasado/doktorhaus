@@ -40,6 +40,8 @@ export async function POST(request: Request) {
         const description = formData.get("description") as string;
         const shortDescription = formData.get("shortDescription") as string;
         const productStatus = formData.get("productStatus") as string;
+        const withGarage = formData.get("withGarage") === "true"; // Convert to boolean
+        const withPark = formData.get("withPark") === "true";     // Convert to boolean
         const sliderImage = formData.get("sliderImage") as File;
         const images = formData.getAll("images") as File[];
         const documents = formData.getAll("documents") as File[];
@@ -51,6 +53,8 @@ export async function POST(request: Request) {
                 description,
                 shortDescription,
                 productStatus,
+                withGarage,
+                withPark,
                 sliderImage: null, // Temporarily set to null
                 images: {
                     create: [], // Temporarily empty

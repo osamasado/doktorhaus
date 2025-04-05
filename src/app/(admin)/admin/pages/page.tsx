@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { Button, Table } from "react-bootstrap";
-import { BsPencilSquare, BsTrash } from "react-icons/bs";
+import {BsPencilSquare, BsPlus, BsTrash} from "react-icons/bs";
 import { useRouter } from "next/navigation";
 
 
@@ -44,13 +44,12 @@ export default function ViewPages() {
 
     return (
         <div>
-            <h1>Manage Pages</h1>
             <Button
                 variant="success"
                 className="mb-3"
                 onClick={() => router.push("/admin/pages/add")}
             >
-                Add New Page
+                <BsPlus/> Add New Page
             </Button>
             <Table striped bordered hover responsive>
                 <thead>

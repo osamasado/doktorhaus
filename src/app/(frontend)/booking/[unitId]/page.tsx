@@ -18,7 +18,6 @@ export default async function BookingPage({ params }: BookingPageParams) {
         return (
             <div className="container py-4">
                 {/*<h1 className="mb-4">Book {unit.name}</h1>*/}
-                {/* Directly use the client component */}
                 <BookingForm unit={unit} />
             </div>
         );

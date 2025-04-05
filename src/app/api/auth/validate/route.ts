@@ -27,7 +27,7 @@ export async function GET(request: NextRequest) {
         }
 
         // Token is valid
-        return NextResponse.json({ success: true, userId: session.userId, message: 'Token is valid' });
+        return NextResponse.json({ success: true, userId: session.userId, userRole: session.user.role, message: 'Token is valid' });
     } catch (error) {
         console.error('Error validating token:', error);
         return NextResponse.json({ error: 'Internal server error' }, { status: 500 });

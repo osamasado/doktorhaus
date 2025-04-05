@@ -114,6 +114,8 @@ model Product {
 
   creator          User          @relation("CreatedProducts", fields: [createdBy], references: [id])
   updater          User?         @relation("UpdatedProducts", fields: [updatedBy], references: [id])
+  withPark    Boolean @default(false)
+  withGarage  Boolean @default(false)
 }
 
 
@@ -176,6 +178,8 @@ model Booking {
   notes     String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  withPark    Boolean @default(false)
+  withGarage  Boolean @default(false)
 }
 
 enum UnitStatus {

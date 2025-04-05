@@ -11,7 +11,10 @@ export async function createBooking(
         // Check unit availability
         const unit = await prisma.unit.findUnique({ where: { id: unitId } });
         if (!unit || unit.status !== 'AVAILABLE') {
-            throw new Error('Unit not available');
+            return NextResponse.json(
+                { error: 'Unit not available' },
+                { status: 400 }
+            );
         }
 
         // Check for overlapping bookings
@@ -23,7 +26,10 @@ export async function createBooking(
         });
 
         if (overlapping) {
-            throw new Error('Date conflict with existing booking');
+            return NextResponse.json(
+                { error: 'Date conflict with existing booking' },
+                { status: 400 }
+            );
         }
 
         // Create booking in transaction

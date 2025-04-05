@@ -37,7 +37,7 @@ const ProductUnitsSection = ({ units = [] }: ProductUnitsSectionProps) => {
                                         pill
                                         className="unit-badge"
                                     >
-                                        {unit.status}
+                                        {unit.status ===  "AVAILABLE" ? "Verfügbar" : "Gebucht"}
                                     </Badge>
                                 </Card.Title>
                                 <Card.Text className="text-muted">{unit.description}</Card.Text>
@@ -49,11 +49,11 @@ const ProductUnitsSection = ({ units = [] }: ProductUnitsSectionProps) => {
                                         className="w-100"
                                         onClick={() => router.push(`/booking/${unit.id}`)}
                                     >
-                                        Book Now
+                                        Jetzt Buchen
                                     </Button>
                                 ) : (
                                     <Button variant="outline-secondary" disabled className="w-100">
-                                        Not Available
+                                        Unverfügbar
                                     </Button>
                                 )}
                             </Card.Footer>

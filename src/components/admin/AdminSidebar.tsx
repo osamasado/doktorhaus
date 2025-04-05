@@ -7,7 +7,6 @@ import {
     FaTachometerAlt,
     FaUsers,
     FaBox,
-    FaCog,
     FaSignOutAlt,
     FaList,
     FaPager
@@ -15,12 +14,38 @@ import {
 import { TfiLayoutMediaOverlayAlt } from 'react-icons/tfi';
 import styles from '@/styles/admin/admin.module.css';
 
-interface AdminSidebarProps {
-    isLoggedIn: boolean;
+interface NavItem {
+    id: number;
+    href: string;
+    icon: React.ComponentType<{ className?: string }>;
+    text: string;
+    iconClass?: string;
+    roles?: string[]; // Add roles that can access this link
 }
 
-export default function AdminSidebar({ isLoggedIn }: AdminSidebarProps) {
+// Define all possible navigation links
+const allNavLinks: NavItem[] = [
+    { id: 1, href: "/admin", icon: FaTachometerAlt, text: "Dashboard", roles: ['admin', 'super-admin'] },
+    { id: 2, href: "/admin/menu", icon: FaList, text: "Menus", roles: ['super-admin'] },
+    { id: 3, href: "/admin/header", icon: TfiLayoutMediaOverlayAlt, text: "Header", iconClass: "rotate-180", roles: ['super-admin'] },
+    { id: 4, href: "/admin/footer", icon: TfiLayoutMediaOverlayAlt, text: "Footer", roles: ['super-admin'] },
+    { id: 5, href: "/admin/products", icon: FaBox, text: "Products", roles: ['admin', 'super-admin'] },
+    { id: 6, href: "/admin/pages", icon: FaPager, text: "Pages", roles: ['admin', 'super-admin'] },
+    { id: 7, href: "/admin/users", icon: FaUsers, text: "Users", roles: ['super-admin', 'admin'] }, // Only super-admin can access users
+];
+
+interface AdminSidebarProps {
+    isLoggedIn: boolean;
+    userRole: string;
+}
+
+export default function AdminSidebar({ isLoggedIn, userRole }: AdminSidebarProps) {
     const router = useRouter();
+
+    // Filter links based on user role
+    const filteredNavLinks = allNavLinks.filter(link =>
+        !link.roles || link.roles.includes(userRole)
+    );
 
     const handleLogout = async () => {
         try {
@@ -30,7 +55,7 @@ export default function AdminSidebar({ isLoggedIn }: AdminSidebarProps) {
             });
 
             if (response.ok) {
-                router.push('/login');
+                router.push('/');
             } else {
                 console.error('Failed to log out:', await response.json());
             }
@@ -42,45 +67,18 @@ export default function AdminSidebar({ isLoggedIn }: AdminSidebarProps) {
     return (
         <div className="bg-gray-800 text-white w-44">
             <Nav className="flex-column p-3">
-                <Nav.Link href="/admin" className={`text-white d-flex align-items-center ${styles.navLink}`}>
-                    <FaTachometerAlt className="me-2" />
-                    <span>Dashboard</span>
-                </Nav.Link>
-
-                <Nav.Link href="/admin/menu" className={`text-white d-flex align-items-center ${styles.navLink}`}>
-                    <FaList className="me-2" />
-                    <span>Menus</span>
-                </Nav.Link>
-
-                <Nav.Link href="/admin/header" className={`text-white d-flex align-items-center ${styles.navLink}`}>
-                    <TfiLayoutMediaOverlayAlt className="me-2 rotate-180" />
-                    <span>Header</span>
-                </Nav.Link>
-
-                <Nav.Link href="/admin/footer" className={`text-white d-flex align-items-center ${styles.navLink}`}>
-                    <TfiLayoutMediaOverlayAlt className="me-2" />
-                    <span>Footer</span>
-                </Nav.Link>
-
-                <Nav.Link href="/admin/products" className={`text-white d-flex align-items-center ${styles.navLink}`}>
-                    <FaBox className="me-2" />
-                    <span>Products</span>
-                </Nav.Link>
-
-                <Nav.Link href="/admin/pages" className={`text-white d-flex align-items-center ${styles.navLink}`}>
-                    <FaPager className="me-2" />
-                    <span>Pages</span>
-                </Nav.Link>
-
-                <Nav.Link href="/admin/users" className={`text-white d-flex align-items-center ${styles.navLink}`}>
-                    <FaUsers className="me-2" />
-                    <span>Users</span>
-                </Nav.Link>
-
-                <Nav.Link href="/admin/settings" className={`text-white d-flex align-items-center ${styles.navLink}`}>
-                    <FaCog className="me-2" />
-                    <span>Settings</span>
-                </Nav.Link>
+                {filteredNavLinks.map((link) => (
+                    <Nav.Link
+                        key={link.id}
+                        href={link.href}
+                        className={`text-white d-flex align-items-center ${styles.navLink} ${
+                            router.pathname === link.href ? styles.active : ''
+                        }`}
+                    >
+                        <link.icon className={`me-2 ${link.iconClass || ''}`} />
+                        <span>{link.text}</span>
+                    </Nav.Link>
+                ))}
 
                 <hr className="text-white my-3" />
 

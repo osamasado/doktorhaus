@@ -1,6 +1,6 @@
 "use client";
 
-import React, {useState} from 'react';
+import React, {useState, useEffect} from 'react';
 import {Form, Button, Card, Container, Row, Col, Modal, Spinner} from 'react-bootstrap';
 import {useRouter} from 'next/navigation';
 import {getUserByMail} from "@/lib/controllers/userController";
@@ -13,6 +13,8 @@ interface BookingFormProps {
         product?: {
             id: string;
             title: string;
+            withGarage: boolean;
+            withPark: boolean;
         };
     };
     onSuccess?: () => void;
@@ -27,6 +29,8 @@ const BookingForm: React.FC<BookingFormProps> = ({unit, onSuccess}) => {
         phone: '',
         date: '',
         notes: '',
+        withGarage: false,
+        withPark: false,
     });
 
     const [terms, setTerms] = useState({
@@ -38,10 +42,38 @@ const BookingForm: React.FC<BookingFormProps> = ({unit, onSuccess}) => {
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [error, setError] = useState('');
     const [showSuccessModal, setShowSuccessModal] = useState(false);
+    const [timeLeft, setTimeLeft] = useState(900); // 15 minutes in seconds
+    const [showErrorModal, setShowErrorModal] = useState(false);
 
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-        const {name, value} = e.target;
-        setFormData(prev => ({...prev, [name]: value}));
+    // Timer logic
+    useEffect(() => {
+        const timer = setInterval(() => {
+            setTimeLeft(prevTime => {
+                if (prevTime <= 1) {
+                    clearInterval(timer);
+                    router.back(); // Redirects to the previous page when time is up
+                    return 0;
+                }
+                return prevTime - 1;
+            });
+        }, 1000);
+
+        return () => clearInterval(timer);
+    }, [router]);
+
+    const formatTime = (seconds: number) => {
+        const minutes = Math.floor(seconds / 60);
+        const secs = seconds % 60;
+        return `${minutes}:${secs < 10 ? '0' : ''}${secs}`;
+    };
+
+
+    const handleChange = (e) => {
+        const { name, type, checked, value } = e.target;
+        setFormData(prev => ({
+            ...prev,
+            [name]: type === 'checkbox' ? checked : value
+        }));
     };
 
     const handleTermsChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -53,17 +85,22 @@ const BookingForm: React.FC<BookingFormProps> = ({unit, onSuccess}) => {
         e.preventDefault();
         setIsSubmitting(true);
         setError('');
+        setShowErrorModal(false);
+
+        const allTermsAccepted = terms.termsAccepted && terms.privacyAccepted && terms.cancellationAccepted;
 
         try {
             // Validate all terms are accepted
-            if (!terms.termsAccepted || !terms.privacyAccepted || !terms.cancellationAccepted) {
-                throw new Error('Please accept all terms and conditions');
+            if (!allTermsAccepted) {
+                return NextResponse.json(
+                    { error: 'Please accept all terms and conditions' },
+                    { status: 400 }
+                );
             }
 
             let userData;
             const user = await getUserByMail(formData.email);
-            console.log(user);
-            if(user) {
+            if (user) {
                 userData = user;
             } else {  // First create/update user
                 const userResponse = await fetch('/api/auth/users', {
@@ -83,7 +120,10 @@ const BookingForm: React.FC<BookingFormProps> = ({unit, onSuccess}) => {
                 });
 
                 if (!userResponse.ok) {
-                    throw new Error('Failed to save user information');
+                    return NextResponse.json(
+                        { error: 'Failed to save user information' },
+                        { status: 400 }
+                    );
                 }
 
                 userData = await userResponse.json();
@@ -99,26 +139,54 @@ const BookingForm: React.FC<BookingFormProps> = ({unit, onSuccess}) => {
                     unitId: unit.id,
                     userId: userData.id,
                     notes: formData.notes,
+                    withPark: formData.withPark,
+                    withGarage: formData.withGarage,
+                }),
+            });
+            //
+            const result = await bookingResponse.json();
+            if (!bookingResponse.ok) {
+                return NextResponse.json(
+                    { error: result.error || 'Failed to create booking' },
+                    { status: 400 }
+                );
+            }
+
+
+            const emailResponse = await fetch('/api/send-email', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    to: formData.email,          // Required
+                    firstName: formData.firstName, // Required
+                    lastName: formData.lastName,
+                    unitName: 'OSAMA',         // Required
+                    projectTitle: 'TEST Project',
+                    notes: formData.notes
                 }),
             });
 
-            if (!bookingResponse.ok) {
-                throw new Error('Failed to create booking');
-            }
+            console.log(emailResponse);
 
             setShowSuccessModal(true);
             onSuccess?.();
         } catch (err) {
             setError(err.message || 'Failed to complete booking');
+            setShowErrorModal(true); // Show error modal when an error occurs
         } finally {
             setIsSubmitting(false);
         }
     };
 
-    const allTermsAccepted = terms.termsAccepted && terms.privacyAccepted && terms.cancellationAccepted;
+
 
     return (
         <Container className="my-4">
+            <h5 className="text-danger text-center mb-3">
+                Zeit verbleibend: {formatTime(timeLeft)}
+            </h5>
             <Form onSubmit={handleSubmit}>
                 {/* Section 1: Unit Information */}
                 <Card className="mb-4">
@@ -153,7 +221,7 @@ const BookingForm: React.FC<BookingFormProps> = ({unit, onSuccess}) => {
 
                 {/* Section 2: User Information */}
                 <Card className="mb-4">
-                    <Card.Header as="h5">Kunden Information</Card.Header>
+                    <Card.Header as="h5">Kunde Eingaben</Card.Header>
                     <Card.Body>
                         <Row>
                             <Col md={6}>
@@ -224,6 +292,35 @@ const BookingForm: React.FC<BookingFormProps> = ({unit, onSuccess}) => {
                                 rows={3}
                             />
                         </Form.Group>
+
+                        {(unit.product?.withGarage || unit.product?.withPark) && (
+                            <Form.Group className="mb-3">
+                                <Form.Label>Booking Options</Form.Label>
+                                <div>
+                                    {(unit.product?.withPark) && (
+                                        <Form.Check
+                                            type="checkbox"
+                                            id="withPark"
+                                            name="withPark"
+                                            label="Mit Parkplatz"
+                                            checked={formData.withPark}
+                                            onChange={handleChange}
+                                            className="mb-2"
+                                        />
+                                    )}
+                                    {(unit.product?.withGarage) && (
+                                        <Form.Check
+                                            type="checkbox"
+                                            id="withGarage"
+                                            name="withGarage"
+                                            label="Mit Garage"
+                                            checked={formData.withGarage}
+                                            onChange={handleChange}
+                                        />
+                                    )}
+                                </div>
+                            </Form.Group>
+                        )}
                     </Card.Body>
                 </Card>
 
@@ -304,7 +401,7 @@ const BookingForm: React.FC<BookingFormProps> = ({unit, onSuccess}) => {
                                 <span className="ms-2">Processing...</span>
                             </>
                         ) : (
-                            'Buchung bestätigen'
+                            'Buchung einreichen'
                         )}
                     </Button>
                 </div>
@@ -313,15 +410,28 @@ const BookingForm: React.FC<BookingFormProps> = ({unit, onSuccess}) => {
             {/* Success Modal */}
             <Modal show={showSuccessModal} onHide={() => router.push('/')}>
                 <Modal.Header closeButton>
-                    <Modal.Title>Booking Confirmed</Modal.Title>
+                    <Modal.Title>Buchung Einreichen</Modal.Title>
                 </Modal.Header>
                 <Modal.Body>
-                    <p>Your booking for {unit.name} has been confirmed!</p>
-                    <p>A confirmation has been sent to {formData.email}.</p>
+                    <p>Ihre Buchung für {unit.name} wurde eingereicht!</p>
+                    <p>Sie erhlaten eine Bestätigungsmail an {formData.email} sobald Ihre Buchung überprüft wird.</p>
                 </Modal.Body>
                 <Modal.Footer>
                     <Button variant="primary" onClick={() => router.push(`/products/${unit.product.id}`)}>
-                        Return Home
+                        Zurück
+                    </Button>
+                </Modal.Footer>
+            </Modal>
+            <Modal show={showErrorModal} onHide={() => setShowErrorModal(false)}>
+                <Modal.Header closeButton>
+                    <Modal.Title>Buchung fehlgeschlagen</Modal.Title>
+                </Modal.Header>
+                <Modal.Body>
+                    <div className="alert alert-danger mb-4">{error}</div>
+                </Modal.Body>
+                <Modal.Footer>
+                    <Button variant="secondary" onClick={() => router.push(`/products/${unit.product.id}`)}>
+                        Zurück
                     </Button>
                 </Modal.Footer>
             </Modal>

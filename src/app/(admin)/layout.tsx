@@ -11,7 +11,7 @@ interface AdminLayoutProps {
 export default async function AdminLayout({ children }: AdminLayoutProps) {
     const cook = await cookies();
     const authToken = cook.get('authToken')?.value;
-
+    const userRole = cook.get('userRole')?.value;
     if (!authToken) {
         redirect('/login');
     }
@@ -20,7 +20,7 @@ export default async function AdminLayout({ children }: AdminLayoutProps) {
         <div className="min-h-screen flex flex-col">
             <AdminNavbar />
             <div className="flex flex-1">
-                <AdminSidebar isLoggedIn={true} />
+                <AdminSidebar isLoggedIn={!!authToken} userRole={userRole} />
                 <main className="flex-1 p-6 bg-white">
                     {children}
                 </main>

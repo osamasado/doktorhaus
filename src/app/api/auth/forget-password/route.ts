@@ -42,7 +42,7 @@ export async function POST(request: Request) {
         });
 
         // Reset link
-        const resetUrl = `${process.env.NEXT_PUBLIC_SITE_URL}/reset-password?token=${resetToken}&email=${encodeURIComponent(
+        const resetUrl = `${process.env.SITE_URL}/reset-password?token=${resetToken}&email=${encodeURIComponent(
             email
         )}`;
 

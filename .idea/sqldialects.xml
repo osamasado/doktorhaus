@@ -2,5 +2,6 @@
 <project version="4">
   <component name="SqlDialectMappings">
     <file url="file://$PROJECT_DIR$/prisma/migrations/20250118154649_init/migration.sql" dialect="MariaDB" />
+    <file url="file://$PROJECT_DIR$/prisma/migrations/20250405092550_add_park_garage_fields/migration.sql" dialect="MariaDB" />
   </component>
 </project>

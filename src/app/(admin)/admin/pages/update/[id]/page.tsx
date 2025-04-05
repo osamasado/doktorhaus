@@ -32,9 +32,13 @@ const UpdatePageForm = ({ params }: { params: Promise<{ id: string }> }) => {
         const fetchPage = async () => {
             try {
                 const response = await fetch(`/api/pages/${id}`);
-                if (!response.ok) throw new Error("Failed to fetch page");
+                if (!response.ok) {
+                    return NextResponse.json(
+                        { error: 'Failed to fetch page' },
+                        { status: 400 }
+                    );
+                }
                 const data = await response.json();
-                console.log(data);
                 setTitle(data.title);
                 setDescription(data.description || '');
                 setLink(data.link);
@@ -137,7 +141,12 @@ const UpdatePageForm = ({ params }: { params: Promise<{ id: string }> }) => {
                     body: JSON.stringify(pageData),
                 });
 
-                if (!response.ok) throw new Error("Failed to save page");
+                if (!response.ok) {
+                    return NextResponse.json(
+                        { error: 'Failed to save page' },
+                        { status: 400 }
+                    );
+                };
                 router.push("/admin/pages");
             } catch (err: any) {
                 console.log(err.message);

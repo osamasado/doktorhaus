@@ -112,7 +112,12 @@ const AddPageForm = () => {
                     body: JSON.stringify(pageData),
                 });
 
-                if (!response.ok) throw new Error("Failed to save page");
+                if (!response.ok){
+                    return NextResponse.json(
+                        { error: 'Failed to save page' },
+                        { status: 400 }
+                    );
+                }
                 router.push("/admin/pages");
             } catch (err: any) {
                 console.log(err.message);

@@ -13,7 +13,10 @@ export async function POST(request: Request) {
         });
 
         if (!unit || unit.status !== 'AVAILABLE') {
-            throw new Error('Unit is not available for booking');
+            return NextResponse.json(
+                { error: 'Die ausgewählte Einheit wurde inzwischen gebucht. Bitte wählen Sie eine andere.' },
+                { status: 400 } // Return 400 Bad Request
+            );
         }
 
         // Create booking and update unit status
@@ -22,8 +25,9 @@ export async function POST(request: Request) {
                 data: {
                     unitId: bookingData.unitId,
                     userId: bookingData.userId,
-                    // date: new Date(date),
                     notes: bookingData.notes,
+                    withPark: bookingData.withPark,
+                    withGarage: bookingData.withGarage,
                     status: 'PENDING',
                 },
             }),
