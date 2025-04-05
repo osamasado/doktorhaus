@@ -43,11 +43,25 @@ export interface LongTextSection extends BaseSection {
     showReadMore?: boolean;
 }
 
+export interface ImageSectionProps {
+    title?: string;
+    imageUrl: string;
+    altText?: string;
+}
+
 export interface ImageSection extends BaseSection {
     type: 'IMAGE';
     imageUrl: string;
     altText: string;
     caption?: string;
+}
+
+export interface TextImageSectionProps {
+    title?: string;
+    content: string;
+    imageUrl: string;
+    altText: string;
+    reverse?: boolean;
 }
 
 export interface TextImageSection extends BaseSection {
@@ -58,21 +72,23 @@ export interface TextImageSection extends BaseSection {
     reverse?: boolean;
 }
 
-export interface ImageTextSection extends BaseSection {
-    type: 'IMAGE_TEXT';
-    content: string;
+export interface Service {
+    id: string;
+    title: string;
+    shortDescription: string;
+    longDescription: string;
     imageUrl: string;
-    altText: string;
+    imageAltText: string;
+}
+
+export interface ServicesSectionProps {
+    title?: string;
+    slides?: Service[];
 }
 
 export interface ServicesSection extends BaseSection {
     type: 'SERVICES_SECTION';
-    services: Array<{
-        id: string;
-        title: string;
-        description: string;
-        icon?: string;
-    }>;
+    services: Service[];
 }
 
 export type Section =
@@ -81,7 +97,6 @@ export type Section =
     | LongTextSection
     | ImageSection
     | TextImageSection
-    | ImageTextSection
     | ServicesSection;
 
 
@@ -143,7 +158,6 @@ export interface LongTextSectionProps {
     title: string;
     content: string;
     textAlignment?: 'left' | 'center' | 'right';
-    showReadMore?: boolean;
 }
 
 export type ProductUnit = {
@@ -152,3 +166,5 @@ export type ProductUnit = {
     description?: string | null;
     status: string;
 };
+
+

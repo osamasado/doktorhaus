@@ -78,8 +78,6 @@ const SectionForm = forwardRef(({ initialSection, newOrder, onChange }: SectionF
         setSectionContent({type: content.type, dataSource: content.source});
     };
     const handleServiceSectionChange = (content: { services: Service[] }) => {
-        console.log('xxx = ', content);
-        console.log('xxx = ', content.services);
         setSectionContent({services: content.services });
     };
 

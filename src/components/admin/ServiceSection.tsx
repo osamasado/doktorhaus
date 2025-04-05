@@ -16,7 +16,6 @@ const ServiceSection = forwardRef(({initialServices, onChange}: ServiceSectionPr
     const [selectedService, setSelectedService] = useState<Service | null>(null);
     const [isEditServiceMode, setIsEditServiceMode] = useState(false);
 
-    console.log('InitialServices: ',services);
     // Ref to access the SectionForm's validation function
     const serviceFormRef = useRef(null);
 
@@ -52,12 +51,10 @@ const ServiceSection = forwardRef(({initialServices, onChange}: ServiceSectionPr
     };
 
     const handelSubmitServiceForm = (content: ({ service: Service })) => {
-        console.log('Osama : ', content.service);
         if (selectedService) {
             handleUpdateService(content.service);
         } else {
             const allServices = [...services, content.service];
-            console.log('All Services:', allServices);
             setServices(allServices);
             onChange( { services: allServices });
         }

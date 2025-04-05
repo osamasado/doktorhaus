@@ -1,0 +1,76 @@
+.services-section {
+    padding: 4rem 2rem;
+    background-color: #f9f9f9;
+    text-align: center;
+}
+
+.services-title {
+    font-size: 2.5rem;
+    color: #3B5061;
+    margin-bottom: 2rem;
+}
+
+.services-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+}
+
+.service-block {
+    background: #ffffff;
+    border: 1px solid #d0e4eb;
+    border-radius: 8px;
+    padding: 2rem;
+    transition: transform 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    display: flex;
+    flex-direction: column; /* Stack elements vertically */
+    justify-content: space-between; /* Distribute space evenly */
+    height: 100%; /* Ensure the service block uses the full height */
+}
+
+/* Change background color and shadow on hover */
+.service-block:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    background-color: #e0f7fa; /* Add the background color change on hover */
+    border-color: #3B5061; /* Optional: Change border color on hover */
+}
+
+.service-image {
+    color: #7EA0B5; /* Use one of your logo colors */
+    margin-bottom: 1rem;
+    font-size: 3rem; /* Set a fixed size for the icon (e.g., 3rem or 48px) */
+    align-self: center; /* Centers the icon horizontally */
+}
+
+.service-title {
+    font-size: 1.5rem;
+    color: #7EA0B5;
+    margin-bottom: 1rem;
+}
+
+.service-description {
+    font-size: 1rem;
+    color: #3B5061;
+    margin-top: 0; /* Remove extra top margin */
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .services-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.read-more-link {
+    color: #7EA0B5; /* Link color (green, or adjust to your theme) */
+    text-decoration: none; /* Remove the underline */
+    font-weight: bold; /* Make it bold */
+    margin-left: 0.5rem; /* Space between description and link */
+}
+
+.read-more-link:hover {
+    text-decoration: underline; /* Add underline on hover */
+    color: #3B5061; /* Darker color on hover */
+}

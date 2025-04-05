@@ -3,6 +3,8 @@ import type { Metadata, ResolvingMetadata } from 'next'
 
 import { notFound } from 'next/navigation';
 import { getPageBySlug } from '@/lib/controllers/pageController';
+import SectionRenderer from "@/components/frontend/SectionRenderer";
+import processSection from "@/utils/sectionProcessor";
 
 interface PageParams {
     params: Promise<{ slug: string }>;
@@ -36,19 +38,17 @@ export default async function Page({ params }: PageParams) {
     return (
         <div className="text-center">
             <h1 className="text-4xl font-bold mb-4">{page.title}</h1>
-            {page.description && (
-                <p className="text-lg mb-8">{page.description}</p>
-            )}
+            {page.sections?.map(async (section, index) => {
+                if (!section) return null;
 
-            {page.sections?.map((section) => (
-                <section key={section.id} className="mb-12">
-                    <h2 className="text-2xl font-semibold mb-4">{section.title}</h2>
-                    <div
-                        className="prose max-w-none"
-                        dangerouslySetInnerHTML={{ __html: section.content }}
-                    />
-                </section>
-            ))}
+                // Process section data based on type
+                const processedSection = await processSection(section);
+                if (!processedSection) return null;
+
+                return (
+                    <SectionRenderer section={processedSection} />
+                );
+            })}
         </div>
     );
 }

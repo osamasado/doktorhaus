@@ -107,13 +107,10 @@ const UpdatePageForm = ({ params }: { params: Promise<{ id: string }> }) => {
     };
 
     const handelSectionFormChange = (content: ({ section: Section })) => {
-        console.log('Sado : ', content.section);
         if (selectedSection) {
-            console.log('Updated Section: ', content.section);
             handleUpdateSection(content.section);
         } else {
             const allSection = [...sections, content.section];
-            console.log('All Sections:', allSection);
             setSections(allSection);
         }
     }

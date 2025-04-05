@@ -78,13 +78,10 @@ const AddPageForm = () => {
     };
 
     const handelSectionFormChange = (content: ({ section: Section })) => {
-        console.log('Sado : ', content.section);
         if (selectedSection) {
-            console.log('Updated Section: ', content.section);
             handleUpdateSection(content.section);
         } else {
             const allSection = [...sections, content.section];
-            console.log('All Sections:', allSection);
             setSections(allSection);
         }
     }
@@ -103,7 +100,6 @@ const AddPageForm = () => {
                 link,
                 sections,
             };
-            console.log('PageData: ', pageData);
 
             try {
                 const response = await fetch("/api/pages", {

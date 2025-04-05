@@ -8,16 +8,15 @@ import 'swiper/css/pagination';
 import '@/styles/frontend/slider.css';
 
 export default function ImageSlider({
-                                          slides = [],
-                                          autoplay = true,
-                                          autoplaySpeed = 5000,
-                                          showNavigation = true,
-                                          showPagination = true
-                                      }: ImageSliderProps) {
+                                        slides = [],
+                                        autoplay = true,
+                                        autoplaySpeed = 5000,
+                                        showNavigation = true,
+                                        showPagination = true
+                                    }: ImageSliderProps) {
     return (
-        <div>
-            <div className="slider-container">
-
+        <section className="image-slider-section bg-gray-50">
+            <div className="image-slider-container">
                 <Swiper
                     modules={[
                         ...(autoplay ? [Autoplay] : []),
@@ -60,6 +59,6 @@ export default function ImageSlider({
                     <div className="custom-pagination"></div>
                 </div>
             )}
-        </div>
+        </section>
     );
 }

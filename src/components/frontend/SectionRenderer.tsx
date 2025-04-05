@@ -1,4 +1,3 @@
-// components/frontend/SectionRenderer.tsx
 'use client';
 
 import { Section } from '@/types/sections';
@@ -11,8 +10,10 @@ const componentMap: Record<Section['type'], React.ComponentType<Section>> = {
     }),
     SIMPLE_TEXT: dynamic(() => import('./SimpleTextSection')),
     LONG_TEXT: dynamic(() => import('./LongTextSection')),
-    // IMAGE: dynamic(() => import('./ImageSection')),
-    // Add components for other section types
+    SERVICES_SECTION: dynamic(() => import('./ServicesSection')),
+    IMAGE: dynamic(() => import('./ImageSection')),
+    TEXT_IMAGE: dynamic(() => import('./TextImageSection')),
+    IMAGE_TEXT: dynamic(() => import('./TextImageSection')),
 };
 
 export default function SectionRenderer({ section }: { section: Section }) {

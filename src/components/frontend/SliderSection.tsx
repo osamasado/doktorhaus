@@ -61,7 +61,7 @@ export default function SliderSection({
                                         className="read-more-link"
                                         onClick={(e) => e.stopPropagation()} // Prevent event bubbling to swiper
                                     >
-                                        Read More
+                                        Mehr Info
                                     </Link>
                                 </div>
                             </div>
