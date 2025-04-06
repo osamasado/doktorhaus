@@ -29,6 +29,7 @@ const ServiceSection = forwardRef(({initialServices, onChange}: ServiceSectionPr
     const handleDeleteService = (serviceId: number) => {
         const currentServices = services.filter((service) => service.id !== serviceId);
         setServices(currentServices);
+        onChange( { services: currentServices });
     }
 
     // Handle updating a section

@@ -63,7 +63,7 @@ export async function processSection(section: any): Promise<Section | null> {
                     reverse: true,
                 } as TextImageSection;
             case 'SERVICES_SECTION':
-                const services = section.content.services;
+                const services = section.services;
                 return {
                     ...section,
                     id: section.id,

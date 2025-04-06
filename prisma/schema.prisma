@@ -99,7 +99,7 @@ model Product {
   id               Int            @id @default(autoincrement())
   title             String
   description      String @db.LongText
-  shortDescription String?
+  shortDescription String? @db.LongText
   productStatus    String
   sliderImage      String?
   images           ProductImage[]
@@ -136,7 +136,7 @@ model ProductDocument {
 model Page {
   id          Int         @id @default(autoincrement())
   title       String
-  description String?
+  description String? @db.LongText
   sections    Section[]
   link       String    @unique
   createdAt   DateTime    @default(now())
@@ -146,19 +146,31 @@ model Page {
 model Section {
   id        Int      @id @default(autoincrement())
   title     String
-  type      String   // e.g., "text", "image", "video", "carousel"
-  content   Json?    // Changed from String to Json --> Added ? to make it optional
-  order     Int      // Defines the order of sections in a page
+  type      String
+  content   Json?
+  order     Int
   pageId    Int
   page      Page     @relation(fields: [pageId], references: [id])
+  services  Service[] @relation("SectionToService")
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+model Service {
+  id                 Int      @id @default(autoincrement())
+  title              String
+  shortDescription   String? @db.LongText
+  longDescription    String? @db.LongText
+  imageUrl           String? @db.LongText
+  imageAltText       String?
+  sectionId          Int
+   section   Section @relation("SectionToService", fields: [sectionId], references: [id], onDelete: Cascade)
 }
 
 model Unit {
   id          Int      @id @default(autoincrement())
   name        String
-  description String?
+  description String? @db.LongText
   status      UnitStatus @default(AVAILABLE)
   product     Product   @relation(fields: [productId], references: [id])
   productId   Int
@@ -175,7 +187,7 @@ model Booking {
   userId    Int
   status    BookingStatus @default(PENDING)
   date      DateTime @default(now())
-  notes     String?
+  notes     String? @db.LongText
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   withPark    Boolean @default(false)

@@ -7,7 +7,16 @@ export async function getPageBySlug(slug: string) {
 
     return await prisma.page.findUnique({
         where: { link: path },
-        include: { sections: true }
+        include: {
+            sections: {
+                include: {
+                    services: true
+                },
+                orderBy: {
+                    order: 'asc'
+                }
+            }
+        }
     });
 }
 
@@ -16,6 +25,15 @@ export async function getHomePage() {
 
     return await prisma.page.findUnique({
         where: { link: path },
-        include: { sections: true }
+        include: {
+            sections: {
+                include: {
+                    services: true
+                },
+                orderBy: {
+                    order: 'asc'
+                }
+            }
+        }
     });
 }

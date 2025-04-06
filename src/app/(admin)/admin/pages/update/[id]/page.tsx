@@ -95,6 +95,11 @@ const UpdatePageForm = ({ params }: { params: Promise<{ id: string }> }) => {
     };
 
     const handleEditSection = (section: Section) => {
+        console.log('section services: ', section.services)
+
+        if(section.type === 'SERVICES_SECTION') {
+            console.log('section content: ', section.content)
+        }
         setSelectedSection(section);
         setIsEditSectionMode(true);
         setShowSectionModal(true);

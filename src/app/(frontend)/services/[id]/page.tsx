@@ -2,6 +2,7 @@
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
 import {RichTextRenderer} from "@/components/frontend";
+import {getServiceById} from "@/lib/controllers/serviceController";
 
 interface Service {
     id: number;
@@ -11,20 +12,12 @@ interface Service {
     longDescription: string;
 }
 
-async function getService(id: string) {
-    const res = await fetch(`http://localhost:3000/api/services/${id}`, {
-        next: { revalidate: 3600 } // Optional: Cache for 1 hour
-    });
-
-    if (!res.ok) return null;
-    return res.json();
-}
 interface ServiceDetailPageParams {
     params: Promise<{ id: string }>;
 }
 export default async function ServiceDetailPage({ params }: ServiceDetailPageParams) {
     const { id } = await params || null;
-    const service = await getService(id);
+    const service = await getServiceById(id);
 
     if (!service) {
         return notFound();

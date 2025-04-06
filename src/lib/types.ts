@@ -56,10 +56,11 @@ export type Section = {
     type: string;
     content: SectionContent;
     order: number;
+    services: Service[];
 };
 
 export interface Service {
-    id: string;
+    id: number;
     title: string;
     shortDescription: string;
     longDescription: string;

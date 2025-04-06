@@ -14,7 +14,11 @@ export async function createOrUpdateSession(userId: number) {
     if (token) {
         // Check if the token exists and is valid in the database
         const existingSession = await prisma.session.findUnique({
-            where: { token },
+            where: {
+                token,
+                userId,
+                expiresAt: { gt: new Date() } // Check if session is still valid
+            },
         });
 
         if (existingSession && existingSession.expiresAt > new Date()) {
@@ -27,8 +31,15 @@ export async function createOrUpdateSession(userId: number) {
             // Update the cookie expiration
             cookieStore.set('authToken', token, {
                 httpOnly: true,
-                secure: true,
-                expires: expiresAt,
+                secure: process.env.NODE_ENV === 'production',
+                // expires: expiresAt,
+                sameSite: 'lax',
+                path: '/',
+            });
+
+            cookieStore.set('userRole', user.role, {
+                httpOnly: true,
+                secure: process.env.NODE_ENV === 'production',
                 sameSite: 'lax',
                 path: '/',
             });
@@ -78,9 +89,4 @@ export async function deleteSession() {
         // Remove the session from the database
         await prisma.session.delete({ where: { token } });
     }
-}
-
-export async function getSession() {
-    const cookieStore = await cookies();
-    return cookieStore.get('authToken')?.value;
 }

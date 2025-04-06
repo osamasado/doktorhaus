@@ -3,10 +3,11 @@ import { NextResponse, NextRequest } from 'next/server';
 export async function middleware(request: NextRequest) {
     const url = request.nextUrl.clone();
     const token = request.cookies.get('authToken')?.value;
+    const userRole = request.cookies.get('userRole')?.value;
     const siteUrl = process.env.SITE_URL || 'http://localhost:3000';
 
     // Redirect to login if no token for admin paths
-    if (!token && url.pathname.startsWith('/admin')) {
+    if ((!token || !userRole) && url.pathname.startsWith('/admin')) {
         return NextResponse.redirect(new URL('/login', request.url));
     }
 
