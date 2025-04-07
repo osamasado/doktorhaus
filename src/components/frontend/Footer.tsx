@@ -2,7 +2,8 @@
 
 import React from "react";
 import { useLayout } from "@/components/providers/LayoutProvider";
-import { FaFacebook, FaInstagram, FaTwitter, FaLinkedin } from "react-icons/fa";
+import { FaFacebook, FaInstagram, FaTwitter, FaLinkedin, FaPhone, FaEnvelope } from "react-icons/fa";
+import Link from "next/link";
 
 const Footer = () => {
     const { footer } = useLayout();
@@ -12,81 +13,120 @@ const Footer = () => {
         backgroundColor,
         backgroundImage,
         socialLinks,
-        menuItems
+        menuItems,
+        contactInfo
     } = footer;
 
     return (
         <footer
-            className="p-8"
+            className={`
+                p-4 border-t-4 border-[#7EA0B5] relative
+                ${backgroundColor ? '' : 'bg-[#D0E4EB]'}
+                ${textColor ? '' : 'text-[#3B5061]'}
+            `}
             style={{
-                color: textColor,
-                backgroundColor: backgroundColor,
-                backgroundImage: backgroundImage ? `url(${backgroundImage})` : "none",
+                color: textColor || undefined,
+                backgroundColor: backgroundColor || undefined,
+                backgroundImage: backgroundImage ? `url(${backgroundImage})` : undefined,
                 backgroundSize: "cover",
                 backgroundPosition: "center",
             }}
         >
-            <div className="container mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+            <div className="container mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
                 {/* Social Links - Left */}
-                <div className="flex space-x-4 order-1 md:order-none">
+                <div className="flex space-x-6 order-1 md:order-none">
                     {socialLinks.facebook && (
-                        <a
+                        <Link
                             href={socialLinks.facebook}
-                            className="hover:opacity-75 transition-opacity"
+                            className="hover:opacity-75 transition-opacity duration-200"
                             aria-label="Facebook"
+                            target="_blank"
+                            rel="noopener noreferrer"
                         >
-                            <FaFacebook className="w-6 h-6" />
-                        </a>
+                            <FaFacebook className="w-6 h-6 hover:text-[#3B5061]" />
+                        </Link>
                     )}
                     {socialLinks.instagram && (
-                        <a
+                        <Link
                             href={socialLinks.instagram}
-                            className="hover:opacity-75 transition-opacity"
+                            className="hover:opacity-75 transition-opacity duration-200"
                             aria-label="Instagram"
+                            target="_blank"
+                            rel="noopener noreferrer"
                         >
-                            <FaInstagram className="w-6 h-6" />
-                        </a>
+                            <FaInstagram className="w-6 h-6 hover:text-[#3B5061]" />
+                        </Link>
                     )}
                     {socialLinks.twitter && (
-                        <a
+                        <Link
                             href={socialLinks.twitter}
-                            className="hover:opacity-75 transition-opacity"
+                            className="hover:opacity-75 transition-opacity duration-200"
                             aria-label="Twitter"
+                            target="_blank"
+                            rel="noopener noreferrer"
                         >
-                            <FaTwitter className="w-6 h-6" />
-                        </a>
+                            <FaTwitter className="w-6 h-6 hover:text-[#3B5061]" />
+                        </Link>
                     )}
                     {socialLinks.linkedin && (
-                        <a
+                        <Link
                             href={socialLinks.linkedin}
-                            className="hover:opacity-75 transition-opacity"
+                            className="hover:opacity-75 transition-opacity duration-200"
                             aria-label="LinkedIn"
+                            target="_blank"
+                            rel="noopener noreferrer"
                         >
-                            <FaLinkedin className="w-6 h-6" />
-                        </a>
+                            <FaLinkedin className="w-6 h-6 hover:text-[#3B5061]" />
+                        </Link>
                     )}
                 </div>
 
                 {/* Text - Center */}
-                <div className="footer-text-container text-center order-2">
+                <div className="text-center order-2 text-sm md:text-base">
                     {text}
                 </div>
 
-                {/* Menu Items - Right */}
+                {/* Navigation Menu - Right */}
                 <nav className="order-3 md:order-none">
-                    <ul className="flex flex-wrap justify-center gap-4">
+                    <ul className="flex flex-wrap justify-center gap-4 md:gap-6 list-none">
                         {menuItems.map((item) => (
                             <li key={item.id}>
-                                <a
+                                <Link
                                     href={item.link}
-                                    className="hover:underline whitespace-nowrap"
+                                    className="hover:underline whitespace-nowrap transition-colors duration-200 hover:text-[#3B5061]"
                                 >
                                     {item.label}
-                                </a>
+                                </Link>
                             </li>
                         ))}
                     </ul>
                 </nav>
+            </div>
+
+            {/* Contact Info - Bottom right corner */}
+            <div className="flex justify-end space-x-4 text-xs md:text-sm">
+                {contactInfo?.phone && (
+                    <div className="flex items-center">
+                        <FaPhone className="w-3 h-3 mr-1" />
+                        <Link
+                            href={`tel:${contactInfo.phone.replace(/\s/g, '')}`}
+                            className="hover:underline whitespace-nowrap"
+                        >
+                            {contactInfo.phone}
+                        </Link>
+                    </div>
+                )}
+                {contactInfo?.email && (
+                    <div className="flex items-center">
+                        <FaEnvelope className="w-3 h-3 mr-1" />
+                        <Link
+                            href={`mailto:${contactInfo.email}`}
+                            className="hover:underline whitespace-nowrap"
+                        >
+                            {contactInfo.email}
+                        </Link>
+                    </div>
+                )}
             </div>
         </footer>
     );

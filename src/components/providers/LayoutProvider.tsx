@@ -2,12 +2,7 @@
 
 import { createContext, useContext, useEffect, useState } from 'react';
 import { getLayoutData } from '@/lib/controllers/layoutController';
-
-interface LayoutData {
-    header: any;
-    footer: any;
-    isLoading: boolean;
-}
+import { LayoutData } from '@/lib/types/layout';
 
 const LayoutContext = createContext<LayoutData | undefined>(undefined);
 
@@ -20,7 +15,18 @@ export function LayoutProvider({ children }: { children: React.ReactNode }) {
             try {
                 setIsLoading(true);
                 const data = await getLayoutData();
-                setLayoutData(data);
+                setLayoutData({
+                    header: data?.header || { menuItems: [] },
+                    footer: {
+                        ...data?.footer,
+                        socialLinks: data?.footer?.socialLinks || {},
+                        menuItems: data?.footer?.menuItems || [],
+                        contactInfo: data?.footer?.contactInfo || {
+                            phone: "+1 234 567 890",
+                            email: "info@doktorhaus-gmbh.de"
+                        },
+                    }
+                });
             } catch (error) {
                 console.error('Failed to fetch layout data:', error);
             } finally {
@@ -32,8 +38,12 @@ export function LayoutProvider({ children }: { children: React.ReactNode }) {
     }, []);
 
     const value = layoutData ? { ...layoutData, isLoading } : {
-        header: null,
-        footer: null,
+        header: { menuItems: [] },
+        footer: {
+            socialLinks: {},
+            menuItems: [],
+            contactInfo: {},
+        },
         isLoading
     };
 
