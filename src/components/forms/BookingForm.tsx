@@ -36,6 +36,7 @@ const BookingForm: React.FC<BookingFormProps> = ({unit, onSuccess}) => {
     const [terms, setTerms] = useState({
         termsAccepted: false,
         privacyAccepted: false,
+        riskInformationAccepted: false,
         cancellationAccepted: false,
     });
 
@@ -87,13 +88,13 @@ const BookingForm: React.FC<BookingFormProps> = ({unit, onSuccess}) => {
         setError('');
         setShowErrorModal(false);
 
-        const allTermsAccepted = terms.termsAccepted && terms.privacyAccepted && terms.cancellationAccepted;
+        const allTermsAccepted = terms.termsAccepted && terms.privacyAccepted && terms.riskInformationAccepted && terms.cancellationAccepted;
 
         try {
             // Validate all terms are accepted
             if (!allTermsAccepted) {
                 return NextResponse.json(
-                    { error: 'Please accept all terms and conditions' },
+                    { error: 'Damit Sie Ihre Buchung eingereichen können, müssen die allgemeine Geschäftsbedingungen akzeptiert werden.' },
                     { status: 400 }
                 );
             }
@@ -336,8 +337,8 @@ const BookingForm: React.FC<BookingFormProps> = ({unit, onSuccess}) => {
                                 name="termsAccepted"
                                 label={
                                     <>
-                                        I accept the <a href="/uploads/teams_and_conditions/terms_of_service.pdf"
-                                                        target="_blank" download>Terms of Service</a>
+                                        I accept the <a href="/data/AGBs Doktorhaus GmbH.pdf"
+                                                        target="_blank" download>Doktorhaus GmbH AGBs</a>
                                     </>
                                 }
                                 checked={terms.termsAccepted}
@@ -352,11 +353,27 @@ const BookingForm: React.FC<BookingFormProps> = ({unit, onSuccess}) => {
                                 name="privacyAccepted"
                                 label={
                                     <>
-                                        I accept the <a href="/uploads/teams_and_conditions/privacy_policy.pdf"
-                                                        target="_blank" download>Privacy Policy</a>
+                                        I accept the <a href="/data/Datenschutzerklärung der Doktorhaus GmbH.pdf"
+                                                        target="_blank" download>Datenschutzerklärung der Doktorhaus GmbH</a>
                                     </>
                                 }
                                 checked={terms.privacyAccepted}
+                                onChange={handleTermsChange}
+                                required
+                            />
+                        </Form.Group>
+                        <Form.Group className="mb-3">
+                            <Form.Check
+                                type="checkbox"
+                                id="riskInformationAccepted"
+                                name="riskInformationAccepted"
+                                label={
+                                    <>
+                                        I accept the <a href="/data/Risikobelehrung Doktorhaus GmbH.pdf"
+                                                        target="_blank" download>Risikobelehrung Doktorhaus GmbH</a>
+                                    </>
+                                }
+                                checked={terms.riskInformationAccepted}
                                 onChange={handleTermsChange}
                                 required
                             />
@@ -368,8 +385,8 @@ const BookingForm: React.FC<BookingFormProps> = ({unit, onSuccess}) => {
                                 name="cancellationAccepted"
                                 label={
                                     <>
-                                        I accept the <a href="/uploads/teams_and_conditions/cancellation_policy.pdf"
-                                                        target="_blank" download>Cancellation Policy</a>
+                                        I accept the <a href="/data/Widerrufsbelehrung Doktorhaus GmbH.pdf"
+                                                        target="_blank" download>Widerrufsbelehrung Doktorhaus GmbH</a>
                                     </>
                                 }
                                 checked={terms.cancellationAccepted}

@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import { Button, Table } from "react-bootstrap";
 import {BsPencilSquare, BsPlus, BsTrash} from "react-icons/bs";
 import { useRouter } from "next/navigation";
+import {FaSpinner} from "react-icons/fa";
 
 
 export default function ViewPages() {
@@ -40,8 +41,12 @@ export default function ViewPages() {
         }
     };
 
-    if (loading) return <p>Loading pages...</p>;
-
+    if (loading) return (
+        <div className="flex justify-center items-center h-64">
+            <FaSpinner className="animate-spin text-4xl text-blue-500"/>
+            <span className="ml-2 text-lg">Loading...</span>
+        </div>
+    );
     return (
         <div>
             <Button

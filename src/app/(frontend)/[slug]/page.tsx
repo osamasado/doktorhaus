@@ -11,7 +11,7 @@ interface PageParams {
 }
 
 // Generate metadata
-export async function generateMetadata({ params }: PageParams, parent: ResolvingMetadata) : Promise<Metadata> {
+export async function generateMetadata({ params }: PageParams) : Promise<Metadata> {
     const { slug } = await params || 'home';
 
     const page = await getPageBySlug(slug);

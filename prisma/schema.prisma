@@ -192,6 +192,7 @@ model Booking {
   updatedAt DateTime @updatedAt
   withPark    Boolean @default(false)
   withGarage  Boolean @default(false)
+  history   BookingHistory[]
 }
 
 enum UnitStatus {
@@ -204,4 +205,13 @@ enum BookingStatus {
   CONFIRMED
   CANCELLED
   COMPLETED
+}
+
+model BookingHistory {
+  id            Int       @id @default(autoincrement())
+  booking       Booking   @relation(fields: [bookingId], references: [id])
+  bookingId     Int
+  previousStatus String
+  newStatus     String
+  changedAt     DateTime  @default(now())
 }

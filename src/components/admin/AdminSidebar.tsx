@@ -9,7 +9,8 @@ import {
     FaBox,
     FaSignOutAlt,
     FaList,
-    FaPager
+    FaPager,
+    FaRegCalendarAlt
 } from 'react-icons/fa';
 import { TfiLayoutMediaOverlayAlt } from 'react-icons/tfi';
 import styles from '@/styles/admin/admin.module.css';
@@ -30,8 +31,9 @@ const allNavLinks: NavItem[] = [
     { id: 3, href: "/admin/header", icon: TfiLayoutMediaOverlayAlt, text: "Header", iconClass: "rotate-180", roles: ['super-admin'] },
     { id: 4, href: "/admin/footer", icon: TfiLayoutMediaOverlayAlt, text: "Footer", roles: ['super-admin'] },
     { id: 5, href: "/admin/products", icon: FaBox, text: "Products", roles: ['admin', 'super-admin'] },
-    { id: 6, href: "/admin/pages", icon: FaPager, text: "Pages", roles: ['admin', 'super-admin'] },
-    { id: 7, href: "/admin/users", icon: FaUsers, text: "Users", roles: ['super-admin', 'admin'] }, // Only super-admin can access users
+    { id: 6, href: "/admin/booking", icon: FaRegCalendarAlt, text: "Booking", roles: ['admin', 'super-admin'] },
+    { id: 7, href: "/admin/pages", icon: FaPager, text: "Pages", roles: ['admin', 'super-admin'] },
+    { id: 8, href: "/admin/users", icon: FaUsers, text: "Users", roles: ['super-admin', 'admin'] }, // Only super-admin can access users
 ];
 
 interface AdminSidebarProps {

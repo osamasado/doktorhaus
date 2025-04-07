@@ -5,6 +5,7 @@ import {Button, Modal, Form, Table, Tab, Tabs, Alert} from "react-bootstrap";
 import {BsPencilSquare, BsTrash, BsPlus, BsBox} from "react-icons/bs";
 import {RichTextEditor} from '@/components/admin';
 import UnitFormModal from "../../../../components/admin/UnitFormModal";
+import {FaSpinner} from "react-icons/fa";
 
 type Product = {
     id: number;
@@ -460,7 +461,12 @@ export default function ProductsPage() {
     };
 
 
-    if (loading) return <p>Loading products...</p>;
+    if (loading) return (
+        <div className="flex justify-center items-center h-64">
+            <FaSpinner className="animate-spin text-4xl text-blue-500"/>
+            <span className="ml-2 text-lg">Loading...</span>
+        </div>
+    );
 
     // Add this check to handle cases where products isn't an array
     if (!Array.isArray(products)) {
@@ -473,7 +479,6 @@ export default function ProductsPage() {
 
     return (
         <div>
-            <h1>Manage Products</h1>
             <Button
                 variant="success"
                 className="mb-3"

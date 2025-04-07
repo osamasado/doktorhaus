@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { prisma } from '@/lib/prisma';
+import prisma from '@/lib/prisma/prisma';
 
 export async function createBooking(
     unitId: number,
@@ -54,4 +54,21 @@ export async function createBooking(
         console.error('Booking error:', error);
         throw error;
     }
+}
+
+export async function getBookingDetails(bookingId: number) {
+    return await prisma.booking.findUnique({
+        where: { id: bookingId },
+        include: {
+            unit: {
+                include: {
+                    product: true,
+                },
+            },
+            user: true,
+            history: {
+                orderBy: { changedAt: 'desc' },
+            },
+        },
+    });
 }

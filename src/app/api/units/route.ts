@@ -3,7 +3,13 @@ import prisma from "@/lib/prisma/prisma";
 import { Unit } from '@/types';
 
 export async function GET(): Promise<NextResponse<Unit[]>> {
-    const units = await prisma.unit.findMany();
+    const units = await prisma.unit.findMany(
+        {
+            include: {
+                product: true,
+            }
+        }
+    );
     return NextResponse.json(units);
 }
 

@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { Button, Modal, Form, Table } from "react-bootstrap";
 import { BsPencilSquare, BsTrash, BsPlus } from "react-icons/bs";
+import {FaSpinner} from "react-icons/fa";
 
 type User = {
     id: number;
@@ -191,7 +192,12 @@ export default function UsersPage() {
         setError("");
     };
 
-    if (loading) return <p>Loading users...</p>;
+    if (loading) return (
+        <div className="flex justify-center items-center h-64">
+            <FaSpinner className="animate-spin text-4xl text-blue-500"/>
+            <span className="ml-2 text-lg">Loading...</span>
+        </div>
+    );
 
     return (
         <div>

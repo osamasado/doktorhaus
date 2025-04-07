@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { Button, Modal, Form, Table } from "react-bootstrap";
-import { BsPencilSquare, BsTrash, BsPlus, BsListUl, BsFolder, BsFolder2Open } from "react-icons/bs";
+import React, {useState, useEffect} from "react";
+import {Button, Modal, Form, Table} from "react-bootstrap";
+import {BsPencilSquare, BsTrash, BsPlus, BsListUl, BsFolder, BsFolder2Open} from "react-icons/bs";
+import {FaSpinner} from "react-icons/fa";
 
 type Menu = {
     id: number;
@@ -335,12 +336,12 @@ export default function MenusPage() {
         // Flatten the tree to get all items
         const allItems = flattenMenuItems(items);
 
-        if(!isEditMenuItemMode || !selectedItem) {
-            return  allItems;
+        if (!isEditMenuItemMode || !selectedItem) {
+            return allItems;
         }
 
         // Filter out the selected item and its descendants
-        return  allItems.filter((item) => {
+        return allItems.filter((item) => {
             // Exclude the selected item itself and its children
             if (item.id === selectedItem.id) return false;
             // Exclude descendants of the selected item
@@ -379,12 +380,12 @@ export default function MenusPage() {
         }
 
         return (
-            <ul className="list-unstyled" style={{ marginLeft: `${level * 20}px` }}>
+            <ul className="list-unstyled" style={{marginLeft: `${level * 20}px`}}>
                 {items.map((item) => (
                     <li key={item.id}>
                         <div className="d-flex align-items-center mb-2">
                         <span className="me-2">
-                            {item.children ? <BsFolder2Open /> : <BsFolder />}
+                            {item.children ? <BsFolder2Open/> : <BsFolder/>}
                         </span>
                             <span className="me-2">{item.label}</span>
                             <Button
@@ -399,7 +400,7 @@ export default function MenusPage() {
                                 }}
                                 title="Edit Menu Item"
                             >
-                                <BsPencilSquare />
+                                <BsPencilSquare/>
                             </Button>
                             <Button
                                 variant="outline-danger"
@@ -407,7 +408,7 @@ export default function MenusPage() {
                                 onClick={() => handleDeleteMenuItem(item.id)}
                                 title="Delete Menu Item"
                             >
-                                <BsTrash />
+                                <BsTrash/>
                             </Button>
                         </div>
                         {item.children && renderTree(menu, item.children, level + 1)}
@@ -437,19 +438,21 @@ export default function MenusPage() {
         }
     };
 
-    if (loading) return <p>Loading menus...</p>;
+    if (loading) return (
+        <div className="flex justify-center items-center h-64">
+            <FaSpinner className="animate-spin text-4xl text-blue-500"/>
+            <span className="ml-2 text-lg">Loading...</span>
+        </div>
+    );
 
     return (
         <div>
-            <h1>Manage Menus</h1>
             <Button
                 variant="success"
-                className="mb-3 d-flex align-items-center justify-content-center"
-                style={{ width: "40px", height: "40px" }}
+                className="mb-3"
                 onClick={handleAddMenu}
-                title="Add New Menu"
             >
-                <BsPlus size={50} style={{ fontSize: "50px" }} />
+                <BsPlus/> Add New Menu
             </Button>
             <Table striped bordered hover responsive>
                 <thead>
@@ -478,7 +481,7 @@ export default function MenusPage() {
                                 onClick={() => handleEditMenu(menu)}
                                 title="Edit Menu"
                             >
-                                <BsPencilSquare />
+                                <BsPencilSquare/>
                             </Button>
                             <Button
                                 variant="outline-danger"
@@ -487,7 +490,7 @@ export default function MenusPage() {
                                 onClick={() => handleDeleteMenu(menu.id)}
                                 title="Delete Menu"
                             >
-                                <BsTrash />
+                                <BsTrash/>
                             </Button>
                             <Button
                                 variant="outline-success"
@@ -495,7 +498,7 @@ export default function MenusPage() {
                                 onClick={() => handleAddMenuItemClick(menu)}
                                 title="Add Menu Item"
                             >
-                                <BsListUl />
+                                <BsListUl/>
                             </Button>
                         </td>
                     </tr>
@@ -520,8 +523,14 @@ export default function MenusPage() {
                                 onChange={(e) =>
                                     setSelectedMenu((prevMenu) =>
                                         prevMenu
-                                            ? { ...prevMenu, label: e.target.value }
-                                            : { id: 0, label: e.target.value, createdAt: "", updatedAt: "", menuItems: [] }
+                                            ? {...prevMenu, label: e.target.value}
+                                            : {
+                                                id: 0,
+                                                label: e.target.value,
+                                                createdAt: "",
+                                                updatedAt: "",
+                                                menuItems: []
+                                            }
                                     )
                                 }
                             />

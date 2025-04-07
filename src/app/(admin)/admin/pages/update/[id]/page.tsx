@@ -3,7 +3,7 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {Modal, Button, Form} from 'react-bootstrap';
 import {SectionForm, SectionTable} from '@/components/admin';
-import {Section, Service} from '@/lib/types';
+import {Section} from '@/lib/types';
 import { useRouter } from "next/navigation";
 
 
