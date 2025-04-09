@@ -4,25 +4,30 @@ import prisma from '@/lib/prisma/prisma';
 export async function GET() {
     try {
         // Fetch all necessary data in parallel
-        const [headerData, footerData, headerMenu, footerMenu] = await Promise.all([
-            prisma.header.findFirst(),
-            prisma.footer.findFirst(),
-            prisma.menu.findUnique({
-                where: { id: 1 }, // Header menu ID
-                include: { menuItems: true }
+        const [headerData, footerData] = await Promise.all([
+            prisma.header.findFirst({
+                include: {
+                    menu: {
+                        include: { menuItems: true }
+                    }
+                }
             }),
-            prisma.menu.findUnique({
-                where: { id: 2 }, // Footer menu ID
-                include: { menuItems: true }
-            })
+            prisma.footer.findFirst({
+                include: {
+                    menu: {
+                        include: { menuItems: true }
+                    }
+                }
+            }),
         ]);
 
         if (!headerData || !footerData) {
             return new NextResponse(
-                JSON.stringify({ error: 'Layout data not found' }),
-                { status: 404, headers: { 'Content-Type': 'application/json' } }
+                JSON.stringify({ warning : 'Layout data not found / header or footer not exist!' }),
+                { status: 200, headers: { 'Content-Type': 'application/json' } }
             );
         }
+        const [headerMenu, footerMenu] = [headerData.menu, footerData.menu];
 
         // Transform the data into the required format
         const response = {
