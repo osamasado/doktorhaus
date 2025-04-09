@@ -166,7 +166,7 @@ export async function PUT(request: Request, { params }: { params: { id: string }
         return NextResponse.json(
             {
                 message: "Failed to update page",
-                error: process.env.NODE_ENV === 'development' ? error.message : null
+                error: process.env.MODE_ENV === 'development' ? error.message : null
             },
             { status: 500 }
         );

@@ -31,7 +31,7 @@ export async function createOrUpdateSession(userId: number) {
             // Update the cookie expiration
             cookieStore.set('authToken', token, {
                 httpOnly: true,
-                secure: process.env.NODE_ENV === 'production',
+                secure: process.env.MODE_ENV === 'production',
                 // expires: expiresAt,
                 sameSite: 'lax',
                 path: '/',
@@ -39,7 +39,7 @@ export async function createOrUpdateSession(userId: number) {
 
             cookieStore.set('userRole', user.role, {
                 httpOnly: true,
-                secure: process.env.NODE_ENV === 'production',
+                secure: process.env.MODE_ENV === 'production',
                 sameSite: 'lax',
                 path: '/',
             });

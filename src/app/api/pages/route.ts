@@ -94,7 +94,7 @@ export async function POST(request: Request) {
         return NextResponse.json(
             {
                 message: "Failed to create Page",
-                error: process.env.NODE_ENV === 'development' ? error.message : null
+                error: process.env.MODE_ENV === 'development' ? error.message : null
             },
             { status: 500 }
         );
