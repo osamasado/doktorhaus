@@ -5,7 +5,7 @@ let prisma: PrismaClient;
 
 // In a serverless environment like Vercel, Prisma Client should be a singleton
 // to avoid creating a new client instance on every request.
-if (process.env.MODE_ENV === 'production') {
+if (process.env.NODE_ENV === 'production') {
     prisma = new PrismaClient({log: ['query', 'info', 'warn', 'error'],});
 } else {
     // In development, we can use a global variable to avoid creating a new client
