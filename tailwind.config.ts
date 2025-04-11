@@ -2,19 +2,25 @@ import type { Config } from "tailwindcss";
 
 export default {
   corePlugins: {
-    preflight: false, // Disable Tailwind's reset
+    preflight: false,
   },
-  // prefix: 'tw-',
   content: [
-    "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
-    "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
-    "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
+    "./src/**/*.{js,ts,jsx,tsx,mdx}",
   ],
   theme: {
     extend: {
       colors: {
+        primary: "#005f73",
+        secondary: "#0a9396",
+        accent: "#94d2bd",
+        light: "#e9d8a6",
+        dark: "#001219",
         background: "var(--background)",
         foreground: "var(--foreground)",
+      },
+      fontFamily: {
+        sans: ["var(--font-geist-sans)"],
+        mono: ["var(--font-geist-mono)"],
       },
     },
   },

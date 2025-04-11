@@ -1,5 +1,6 @@
 'use client';
 
+import '@/styles/frontend/custom-style.css';
 import { LayoutProvider } from "@/components/providers/LayoutProvider";
 import LayoutContent from "@/components/layout/LayoutContent";
 

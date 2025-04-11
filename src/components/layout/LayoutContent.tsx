@@ -10,22 +10,22 @@ export default function LayoutContent({ children }: { children: React.ReactNode 
 
     return (
         <div className="flex flex-col min-h-screen">
-            {/* Skeleton for Header */}
+            {/* Header */}
             {isLoading ? (
                 <div className="h-20 bg-gray-200 animate-pulse"></div>
             ) : (
-                header && <Header {...header} />
+                header && <Header {...header} className="header-gradient text-white" />
             )}
 
-            <main key={pathname} className="flex-grow bg-gray-50">
+            <main key={pathname} className="flex-grow">
                 {children}
             </main>
 
-            {/* Skeleton for Footer */}
+            {/* Footer */}
             {isLoading ? (
                 <div className="h-32 bg-gray-200 animate-pulse"></div>
             ) : (
-                footer && <Footer {...footer} />
+                footer && <Footer {...footer} className="bg-dark text-white" />
             )}
         </div>
     );

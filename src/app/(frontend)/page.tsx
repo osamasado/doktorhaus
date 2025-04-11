@@ -1,20 +1,20 @@
 'use server';
 
 import { notFound } from "next/navigation";
-import { getHomePage } from "@/lib/controllers/pageController";
+import {getHomePage, getPageBySlug} from "@/lib/controllers/pageController";
 import SectionRenderer from "@/components/frontend/SectionRenderer";
 import prisma from "@/lib/prisma/prisma";
 import { processSection } from '@/utils/sectionProcessor';
 
-// Generate static paths at build time
-export async function generateStaticParams() {
-    const pages = await prisma.page.findMany({
-        select: { link: true }
-    });
+// Generate metadata
+export async function generateMetadata() : Promise<Metadata> {
 
-    return pages.map((page) => ({
-        slug: page.link === '/' ? 'home' : page.link.slice(1)
-    }));
+    const page = await getHomePage();
+
+    return {
+        title: page?.title || 'Default Title',
+        description: page?.description || 'Default Description',
+    };
 }
 
 const HomePage = async () => {

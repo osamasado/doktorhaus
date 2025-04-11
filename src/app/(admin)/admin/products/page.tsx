@@ -246,29 +246,44 @@ export default function ProductsPage() {
             // Update both the products array and selectedProduct
             setProducts(prevProducts => {
                 return prevProducts.map(product => {
-                    if (product.id === selectedProduct?.id) {
-                        const updatedUnits = unitId
-                            ? product.units.map(unit => unit.id === unitId ? savedUnit : unit)
-                            : [...product.units, savedUnit];
+                    // Skip if product is invalid or not the selected one
+                    if (!product || product.id !== selectedProduct?.id) return product;
 
-                        return {
-                            ...product,
-                            units: updatedUnits
-                        };
-                    }
-                    return product;
+                    // Ensure we have a valid product object
+                    const safeProduct = {
+                        ...product,
+                        units: Array.isArray(product.units) ? product.units : []
+                    };
+
+                    const updatedUnits = unitId
+                        ? safeProduct.units.map(unit => unit?.id === unitId ? savedUnit : unit)
+                        : [...safeProduct.units, savedUnit];
+
+                    return {
+                        ...safeProduct,
+                        units: updatedUnits
+                    };
                 });
             });
 
             // Also update the selectedProduct if it's currently selected
             setSelectedProduct(prev => {
-                if (!prev || prev.id !== selectedProduct?.id) return prev;
+                // Early return if invalid previous state
+                if (!prev || typeof prev !== 'object' || prev.id !== selectedProduct?.id) {
+                    return prev;
+                }
+
+                // Ensure we have a valid units array
+                const prevUnits = Array.isArray(prev.units) ? prev.units : [];
+
+                // Safely update units
+                const updatedUnits = unitId
+                    ? prevUnits.map(u => (u?.id === unitId ? savedUnit : u))
+                    : [...prevUnits, savedUnit];
 
                 return {
                     ...prev,
-                    units: unitId
-                        ? prev.units.map(u => u.id === unitId ? savedUnit : u)
-                        : [...prev.units, savedUnit]
+                    units: updatedUnits
                 };
             });
 

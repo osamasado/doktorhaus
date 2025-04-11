@@ -1,0 +1,57 @@
+/* Custom variables */
+:root {
+    --background: #f8f9fa;
+    --foreground: #001219;
+}
+
+/* Base styles */
+body {
+    @apply bg-gray-50 text-dark;
+}
+
+/* Header styles */
+.header-gradient {
+    background: linear-gradient(135deg, #005f73, #0a9396);
+}
+
+/* Section styles */
+.section-title {
+    @apply text-primary text-2xl font-bold mb-8 text-center relative;
+}
+
+.section-title:after {
+    content: "";
+    @apply block w-20 h-1 bg-accent mx-auto mt-4;
+}
+
+/* Card styles */
+.feature-card {
+    @apply bg-white rounded-lg p-8 shadow-md transition-all duration-300;
+}
+
+.feature-card:hover {
+    @apply shadow-lg -translate-y-1;
+}
+
+/* Button styles */
+.cta-button {
+    @apply bg-primary text-white px-8 py-3 rounded-full font-semibold transition-all;
+}
+
+.cta-button:hover {
+    @apply bg-secondary transform -translate-y-1 shadow-lg;
+}
+
+/* Carousel styles */
+.carousel-container {
+    @apply flex overflow-x-auto snap-x snap-mandatory gap-8 px-4;
+    -webkit-overflow-scrolling: touch;
+}
+
+.project-card {
+    @apply snap-start min-w-[300px] bg-white rounded-lg overflow-hidden shadow-md;
+}
+
+/*header h1 {*/
+/*    @apply text-white; !* Uses Tailwind's white *!*/
+/*}*/

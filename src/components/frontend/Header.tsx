@@ -52,7 +52,7 @@ const Header = () => {
 
     return (
         <header
-            className={`
+            className={`header-gradient 
         bg-[#D0E4EB] text-[#3B5061] flex flex-col md:flex-row
         items-start md:items-center justify-between relative z-10
         border-b-4 border-[#7EA0B5]
@@ -120,7 +120,7 @@ const Header = () => {
                                 <Link
                                     href={item.link}
                                     className={`
-                    text-[#7EA0B5] hover:text-[#3B5061] transition-colors duration-300 px-3 py-2 rounded-md
+                    text-white hover:text-[#3B5061] transition-colors duration-300 px-3 py-2 rounded-md
                     ${pathname === item.link ? 'text-[#3B5061] font-bold underline' : ''}
                     flex items-center
                   `}

@@ -19,7 +19,7 @@ const Footer = () => {
 
     return (
         <footer
-            className={`
+            className={` header-gradient
                 p-4 border-t-4 border-[#7EA0B5] relative
                 ${backgroundColor ? '' : 'bg-[#D0E4EB]'}
                 ${textColor ? '' : 'text-[#3B5061]'}

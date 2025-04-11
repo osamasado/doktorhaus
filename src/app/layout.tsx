@@ -14,10 +14,10 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
     title: {
-        template: '%s | Osama Sado Website',
-        default: 'Osama Sado website', // a default is required when creating a template
+        template: '%s | Doktorhaus GmbH',
+        default: 'Doktorhaus GmbH', // a default is required when creating a template
     },
-    description: "Osama Sado Website",
+    description: "Doktorhaus GmbH",
     creator: 'Osama Sado',
     authors: [{ name: 'Osama' }, { name: 'Sado'}],
 };
