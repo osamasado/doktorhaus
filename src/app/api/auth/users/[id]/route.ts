@@ -2,21 +2,26 @@ import { NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import prisma from '@/lib/prisma/prisma';
 
+
+interface ErrorResponse {
+    message: string;
+    error?: string;
+}
+
 export async function PUT(req: NextRequest, context: { params: { id: string } }) {
     try {
         const { id } = context.params; // Extract the ID from the context params
 
         if (!id) {
-            return NextResponse.json({ message: 'User ID is required.' }, { status: 400 });
+            return NextResponse.json<ErrorResponse>({ message: 'User ID is required.' }, { status: 400 });
         }
 
         const userData = await req.json();
-        // console.log('UserData', userData);
         if (!userData.username || !userData.email || !userData.password || !userData.role) {
             return NextResponse.json({ message: 'Some fields are required.' }, { status: 400 });
         }
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(userData.email)) {
-            return NextResponse.json(
+            return NextResponse.json<ErrorResponse>(
                 { message: 'Invalid email format.' },
                 { status: 400 }
             );
@@ -37,7 +42,7 @@ export async function PUT(req: NextRequest, context: { params: { id: string } })
         });
 
         if (existingUser) {
-            return NextResponse.json(
+            return NextResponse.json<ErrorResponse>(
                 { message: 'Username or email already exists.' },
                 { status: 400 }
             );
@@ -61,15 +66,15 @@ export async function PUT(req: NextRequest, context: { params: { id: string } })
         return NextResponse.json(updatedUser, { status: 200 });
     } catch (error) {
         console.error(error);
-        return NextResponse.json({ message: 'Something went wrong.' }, { status: 500 });
+        return NextResponse.json<ErrorResponse>({ message: 'Something went wrong.', error: error.message }, { status: 500 });
     }
 }
-export async function DELETE(request: Request, { params }: { params: { id: string } }) {
+export async function DELETE(request: Request, { params }: { params: { id: string } }) : Promise<NextResponse<ErrorResponse | { message: string }>> {
     try {
         const userId = parseInt(await params.id, 10);
 
         if (isNaN(userId)) {
-            return NextResponse.json({ error: 'Invalid user ID' }, { status: 400 });
+            return NextResponse.json<ErrorResponse>({ error: 'Invalid user ID' }, { status: 400 });
         }
 
         // Delete the user from the database
@@ -78,8 +83,17 @@ export async function DELETE(request: Request, { params }: { params: { id: strin
         });
 
         return NextResponse.json({ message: 'User deleted successfully' }, { status: 200 });
-    } catch (error) {
+    } catch (error: unknown) {
         console.error('Error deleting user:', error);
-        return NextResponse.json({ error: 'Failed to delete user' }, { status: 500 });
+        if (error instanceof Error) {
+            return NextResponse.json<ErrorResponse>(
+                { error: 'Failed to delete user', message: error.message },
+                { status: 500 }
+            );
+        }
+        return NextResponse.json<ErrorResponse>(
+            { error: 'Failed to delete user' },
+            { status: 500 }
+        );
     }
 }

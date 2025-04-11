@@ -4,10 +4,11 @@ import React, { useState, useEffect } from "react";
 import { FaSpinner } from "react-icons/fa";
 import { Button, Form } from 'react-bootstrap';
 import { Header, MenuOption } from '@/lib/types';
+import Image from 'next/image';
 
 
 export default function HeaderForm() {
-    const [header, setHeader] = useState({
+    const [header, setHeader] = useState<Header>({
         sloganText: '',
         textColor: '#000000',
         backgroundColor: '#ffffff',
@@ -240,8 +241,11 @@ export default function HeaderForm() {
                 />
                 {logoPreview && (
                     <div className="mt-3">
-                        <img
-                            src={logoPreview} alt="Background Preview"
+                        <Image
+                            src={logoPreview}
+                            alt="Logo Preview"
+                            width={100}  // Set width (required)
+                            height={100} // Set height (required)
                             className="img-thumbnail"
                             style={{ maxWidth: '10%', height: 'auto' }}
                         />
@@ -257,8 +261,12 @@ export default function HeaderForm() {
                 />
                 {backgroundPreview && (
                     <div className="mt-3">
-                        <img
-                            src={backgroundPreview} alt="Background Preview"
+
+                        <Image
+                            src={backgroundPreview}
+                            alt="Background Preview"
+                            width={100}  // Set width (required)
+                            height={100} // Set height (required)
                             className="img-thumbnail"
                             style={{ maxWidth: '10%', height: 'auto' }}
                         />

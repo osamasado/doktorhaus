@@ -1,19 +1,19 @@
-import { PrismaClient } from '@prisma/client';
+import PrismaClient from '@prisma/client';
 
-// Declare a global variable for the PrismaClient
-let prisma: PrismaClient;
+// Extend the NodeJS global type with our prisma client
+declare global {
+    // eslint-disable-next-line no-var
+    let prisma: PrismaClient | undefined;
+}
 
-// In a serverless environment like Vercel, Prisma Client should be a singleton
-// to avoid creating a new client instance on every request.
-if (process.env.NODE_ENV === 'production') {
-    prisma = new PrismaClient({log: ['query', 'info', 'warn', 'error'],});
-} else {
-    // In development, we can use a global variable to avoid creating a new client
-    // each time the file is imported.
-    if (!(global as any).prisma) {
-        (global as any).prisma = new PrismaClient({log: ['query', 'info', 'warn', 'error'],});
-    }
-    prisma = (global as any).prisma;
+// Initialize prisma client
+const prisma = global.prisma || new PrismaClient({
+    log: ['query', 'info', 'warn', 'error'],
+});
+
+// Store in global object in development to prevent hot-reload issues
+if (process.env.NODE_ENV !== 'production') {
+    global.prisma = prisma;
 }
 
 export default prisma;

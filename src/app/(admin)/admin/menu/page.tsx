@@ -33,10 +33,6 @@ export default function MenusPage() {
     const [error, setError] = useState<string>("");
 
     // Fetch menus on component mount
-    useEffect(() => {
-        fetchMenus();
-    }, []);
-
     const fetchMenus = async () => {
         try {
             const response = await fetch("/api/menus", {
@@ -57,6 +53,12 @@ export default function MenusPage() {
             setError("Failed to fetch menus.");
         }
     };
+
+    useEffect(() => {
+        fetchMenus();
+    }, [fetchMenus]);
+
+
 
     const handleSaveMenu = async () => {
         try {
@@ -89,7 +91,7 @@ export default function MenusPage() {
                 setError(data.message || "Failed to save menu.");
             }
         } catch (error) {
-            setError("Something went wrong.");
+            setError("Something went wrong.", error);
         }
     };
 
@@ -166,7 +168,7 @@ export default function MenusPage() {
                 setError(data.message || "Failed to save menu item.");
             }
         } catch (error) {
-            setError("Something went wrong.");
+            setError("Something went wrong.", error);
         }
     };
 

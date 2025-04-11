@@ -1,4 +1,4 @@
-import {NextResponse, NextRequest} from "next/server";
+import {NextResponse} from "next/server";
 import prisma from "@/lib/prisma/prisma";
 
 // PUT /api/menus
@@ -12,7 +12,7 @@ export async function PUT(request: Request) {
         return NextResponse.json(updatedMenu);
     } catch (error) {
         return NextResponse.json(
-            {message: "Failed to update menu"},
+            {message: "Failed to update menu",error},
             {status: 500}
         );
     }

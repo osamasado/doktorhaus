@@ -13,7 +13,7 @@ export async function PUT(request: Request) {
 
         if (!existingItem) {
             return NextResponse.json(
-                { error: "Menu item not found" },
+                { message: "Menu item not found" },
                 { status: 404 }
             );
         }
@@ -35,7 +35,7 @@ export async function PUT(request: Request) {
         return NextResponse.json(updatedItem);
     } catch (error) {
         return NextResponse.json(
-            { error: "Failed to update menu item" },
+            { message: "Failed to update menu item", error },
             { status: 500 }
         );
     }
@@ -63,7 +63,7 @@ export async function DELETE(
 
         if (!existingItem) {
             return NextResponse.json(
-                { error: "Menu item not found" },
+                { message: "Menu item not found" },
                 { status: 404 }
             );
         }
@@ -95,7 +95,7 @@ export async function DELETE(
     } catch (error) {
         console.error("Error deleting menu item:", error);
         return NextResponse.json(
-            { error: "Failed to delete menu item" },
+            { message: "Failed to delete menu item" },
             { status: 500 }
         );
     }

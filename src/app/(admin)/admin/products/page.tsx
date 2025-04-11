@@ -6,6 +6,7 @@ import {BsPencilSquare, BsTrash, BsPlus, BsBox} from "react-icons/bs";
 import {RichTextEditor} from '@/components/admin';
 import UnitFormModal from "../../../../components/admin/UnitFormModal";
 import {FaSpinner} from "react-icons/fa";
+import Image from 'next/image';
 
 type Product = {
     id: number;
@@ -654,8 +655,14 @@ export default function ProductsPage() {
                                     </Form.Group>
                                     {sliderImagePreview && (
                                         <div className="mt-2">
-                                            <img src={sliderImagePreview} alt="Logo Preview" className="img-thumbnail"
-                                                 style={{maxWidth: "200px"}}/>
+                                            <Image
+                                                src={sliderImagePreview}
+                                                alt="Slider Image Preview"
+                                                width={100}
+                                                height={100}
+                                                className="img-thumbnail"
+                                                style={{ maxWidth: '200px', height: 'auto' }}
+                                            />
                                         </div>
                                     )}
                                 </div>
@@ -675,11 +682,13 @@ export default function ProductsPage() {
                                         <div className="mt-2 d-flex flex-wrap">
                                             {imagesPreview.map((image, index) => (
                                                 <div key={index} className="me-2 mb-2">
-                                                    <img
+                                                    <Image
                                                         src={image.url}
                                                         alt={image.name}
+                                                        width={100}
+                                                        height={100}
                                                         className="img-thumbnail"
-                                                        style={{maxWidth: "150px", maxHeight: "150px"}}
+                                                        style={{ maxWidth: '150%', height: 'auto' }}
                                                     />
                                                 </div>
                                             ))}

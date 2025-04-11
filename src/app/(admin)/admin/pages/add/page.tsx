@@ -115,7 +115,7 @@ const AddPageForm = () => {
                     );
                 }
                 router.push("/admin/pages");
-            } catch (err: any) {
+            } catch (err: unknown) {
                 console.log(err.message);
             }
 

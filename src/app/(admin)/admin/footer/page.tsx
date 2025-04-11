@@ -4,6 +4,7 @@ import React, {useState, useEffect} from "react";
 import {FaSpinner} from "react-icons/fa";
 import {Button, Form} from 'react-bootstrap';
 import { Footer, MenuOption } from '@/lib/types';
+import Image from 'next/image';
 
 export default function FooterForm() {
     const [isClient, setIsClient] = useState(false);
@@ -279,11 +280,13 @@ export default function FooterForm() {
 
                 {isClient && backgroundPreview && (
                     <div className="mt-3">
-                        <img
+                        <Image
                             src={backgroundPreview}
                             alt="Background Preview"
+                            width={100}  // Set width (required)
+                            height={100} // Set height (required)
                             className="img-thumbnail"
-                            style={{maxWidth: '10%', height: 'auto'}}
+                            style={{ maxWidth: '10%', height: 'auto' }}
                         />
                     </div>
                 )}

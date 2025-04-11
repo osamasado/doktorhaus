@@ -11,7 +11,7 @@ export async function POST(request: Request) {
         return NextResponse.json(newMenuItem, { status: 201 });
     } catch (error) {
         return NextResponse.json(
-            { message: "Failed to create menu item" },
+            { message: "Failed to create menu item",error },
             { status: 500 }
         );
     }
@@ -23,7 +23,7 @@ export async function GET() {
         return NextResponse.json(menus);
     } catch (error) {
         return NextResponse.json(
-            { message: "Failed to fetch menu items" },
+            { message: "Failed to fetch menu items", error },
             { status: 500 }
         );
     }

@@ -138,7 +138,7 @@ export default function UsersPage() {
                 setError(data.message || "Failed to save user.");
             }
         } catch (error) {
-            setError("Something went wrong.");
+            setError("Something went wrong.", error);
         }
     };
 

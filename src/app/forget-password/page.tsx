@@ -1,14 +1,12 @@
 'use client';
 
 import React, { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { Form, Button, Alert, Container, Row, Col, Card } from 'react-bootstrap';
 
 export default function ResetPasswordPage() {
     const [email, setEmail] = useState('');
     const [message, setMessage] = useState('');
     const [error, setError] = useState('');
-    const router = useRouter();
 
     const handleReset = async (e: React.FormEvent) => {
         e.preventDefault();
