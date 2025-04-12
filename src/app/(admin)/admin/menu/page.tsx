@@ -52,7 +52,7 @@ export default function MenusPage() {
             console.error("Error fetching menus:", error);
             setError("Failed to fetch menus.");
         }
-    }, []); // Add any dependencies if needed
+    }); // Add any dependencies if needed
 
     useEffect(() => {
         fetchMenus();

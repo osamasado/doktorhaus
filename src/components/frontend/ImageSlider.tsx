@@ -6,6 +6,7 @@ import 'swiper/css';
 import 'swiper/css/navigation';
 import 'swiper/css/pagination';
 import '@/styles/frontend/slider.css';
+import Image from "next/image";
 
 export default function ImageSlider({
                                         slides = [],
@@ -15,8 +16,8 @@ export default function ImageSlider({
                                         showPagination = true
                                     }: ImageSliderProps) {
     return (
-        <section className="image-slider-section bg-gray-50">
-            <div className="image-slider-container">
+        <div>
+            <div className="slider-container">
                 <Swiper
                     modules={[
                         ...(autoplay ? [Autoplay] : []),
@@ -42,11 +43,13 @@ export default function ImageSlider({
                     {slides.map((slide) => (
                         <SwiperSlide key={slide.id}>
                             <div className="swiper-slide">
-                                <img
+                                <Image
                                     src={slide.image}
                                     alt={slide.title}
                                     className="slide-image"
                                     loading="lazy"
+                                    width={500}
+                                    height={300}
                                 />
                             </div>
                         </SwiperSlide>
@@ -59,6 +62,6 @@ export default function ImageSlider({
                     <div className="custom-pagination"></div>
                 </div>
             )}
-        </section>
+        </div>
     );
 }

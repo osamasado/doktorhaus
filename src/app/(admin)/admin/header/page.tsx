@@ -60,14 +60,14 @@ export default function HeaderForm() {
         fetchData();
 
         return () => {
-            if (backgroundPreview && backgroundPreview.startsWith('blob:')) {
+            if (backgroundPreview?.startsWith('blob:')) {
                 URL.revokeObjectURL(backgroundPreview);
             }
-            if (logoPreview && logoPreview.startsWith('blob:')) {
+            if (logoPreview?.startsWith('blob:')) {
                 URL.revokeObjectURL(logoPreview);
             }
         };
-    }, [backgroundPreview]);
+    }, [backgroundPreview, logoPreview]); // Added logoPreview here
 
     const handleReset = () => {
         setHeader({
