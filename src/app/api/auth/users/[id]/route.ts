@@ -9,13 +9,14 @@ interface ErrorResponse {
 }
 
 export async function PUT(
-    req: NextRequest,
+    request: Request,
     { params }: { params: { id: string } }
 ) {
     try {
-        const { id } = params; // Now properly destructured
+        const { id } = await params;
+        const userId = parseInt(id);
 
-        if (!id) {
+        if (isNaN(userId)) {
             return NextResponse.json(
                 { message: 'User ID is required.' },
                 { status: 400 }
@@ -42,7 +43,7 @@ export async function PUT(
                     { email: userData.email }
                 ],
                 NOT: {
-                    id: Number(id)
+                    id: userId
                 }
             }
         });
@@ -57,7 +58,7 @@ export async function PUT(
         const hashedPassword = await bcrypt.hash(userData.password, 10); // Hashing the password
 
         const updatedUser = await prisma.user.update({
-            where: { id: Number(id) },
+            where: { id:userId },
             data: {
                 username: userData.username,
                 firstName: userData.firstname,
