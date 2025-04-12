@@ -8,12 +8,18 @@ interface ErrorResponse {
     error?: string;
 }
 
-export async function PUT(req: NextRequest, context: { params: { id: string } }) {
+export async function PUT(
+    req: NextRequest,
+    { params }: { params: { id: string } }
+) {
     try {
-        const { id } = context.params; // Extract the ID from the context params
+        const { id } = params; // Now properly destructured
 
         if (!id) {
-            return NextResponse.json<ErrorResponse>({ message: 'User ID is required.' }, { status: 400 });
+            return NextResponse.json(
+                { message: 'User ID is required.' },
+                { status: 400 }
+            );
         }
 
         const userData = await req.json();
@@ -66,7 +72,10 @@ export async function PUT(req: NextRequest, context: { params: { id: string } })
         return NextResponse.json(updatedUser, { status: 200 });
     } catch (error) {
         console.error(error);
-        return NextResponse.json<ErrorResponse>({ message: 'Something went wrong.', error: error.message }, { status: 500 });
+        return NextResponse.json(
+            { message: 'Something went wrong.', error: error.message },
+            { status: 500 }
+        );
     }
 }
 export async function DELETE(request: Request, { params }: { params: { id: string } }) : Promise<NextResponse<ErrorResponse | { message: string }>> {
