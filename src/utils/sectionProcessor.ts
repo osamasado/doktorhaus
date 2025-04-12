@@ -2,7 +2,7 @@
 import {getSlides} from "@/lib/controllers/productController";
 import {ImageSection, ServicesSection} from "@/lib/types/sections";
 
-export async function processSection(section: any): Promise<Section | null> {
+export async function processSection(section): Promise<Section | null> {
     try {
         switch (section.type) {
             case 'DYNAMIC_SLIDER':
@@ -16,7 +16,6 @@ export async function processSection(section: any): Promise<Section | null> {
                 } as SliderSection;
 
             case 'SIMPLE_TEXT':
-                // console.log(' section.content.text',  section.content.text);
                 return {
                     type: 'SIMPLE_TEXT',
                     id: section.id,
@@ -24,7 +23,6 @@ export async function processSection(section: any): Promise<Section | null> {
                     content: section.content.text || ''
                 } as SimpleTextSection;
 
-            // Add cases for other section types
             case 'LONG_TEXT':
                 return {
                     type: 'LONG_TEXT',

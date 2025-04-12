@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { useLayout } from "@/components/providers/LayoutProvider";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 
 // Import icons from react-icons (you can choose different ones if you prefer)
@@ -69,9 +70,11 @@ const Header = () => {
             {/* Logo - always on left */}
             {logoImage && (
                 <Link href="/" className="hover:opacity-80 transition-opacity duration-200 mr-5">
-                    <img
+                    <Image
                         src={logoImage}
-                        alt="Logo"
+                        width={500}
+                        height={300}
+                        alt="Doktorhaus GmbH"
                         className="max-h-[165px] w-auto"
                     />
                 </Link>

@@ -50,5 +50,7 @@ const LongTextSection = forwardRef(({ text: initialValue, onChange, isInvalid }:
         </Form.Group>
     );
 });
+
+LongTextSection.displayName = 'LongTextSection';
 export default  LongTextSection;
 

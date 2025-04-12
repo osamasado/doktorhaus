@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useImperativeHandle, forwardRef } from 'react';
-import { Button, Table, Form } from 'react-bootstrap';
+import React, { useState, useImperativeHandle, forwardRef } from 'react';
+import { Form } from 'react-bootstrap';
 import { Service } from '@/lib/types';
 import { v4 as uuidv4 } from 'uuid';
 import {RichTextEditor} from '@/components/admin/index';
+import Image from 'next/image'
 
 interface ServiceFormProps {
     initialService: Service | null;
@@ -175,10 +176,16 @@ const ServiceForm = forwardRef(({ initialService, onSubmit }: ServiceFormProps, 
                 {/* Display Uploaded Image */}
                 {imageUrl && (
                     <div className="mt-3">
-                        <img
+                        <Image
                             src={imageUrl}
-                            alt={imageAltText || 'Uploaded'}
-                            style={{ maxWidth: '10%', height: 'auto' }}
+                            alt={altText || 'Uploaded'}
+                            style={{
+                                width: '10%',
+                                height: 'auto',
+                                maxWidth: '100%'
+                            }}
+                            quality={75} // Default is 75, adjust between 1-100
+                            priority={false} // Set true if above-the-fold (affects LCP)
                         />
                     </div>
                 )}
@@ -186,5 +193,5 @@ const ServiceForm = forwardRef(({ initialService, onSubmit }: ServiceFormProps, 
         </Form>
     );
 });
-
+ServiceForm.displayName = 'ServiceForm';
 export default ServiceForm;

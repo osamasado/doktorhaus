@@ -1,6 +1,7 @@
 "use client";
 
 import React, {useEffect, useState, useImperativeHandle, forwardRef} from 'react';
+import Image from 'next/image'
 import { Form } from 'react-bootstrap';
 
 interface ImageSectionProps {
@@ -84,10 +85,18 @@ const ImageSection = forwardRef(({ imageUrl: initialUrl, altText: initialAltText
                 {/* Display Uploaded Image */}
                 {imageUrl && (
                     <div className="mt-3">
-                        <img
+                        <Image
                             src={imageUrl}
                             alt={altText || 'Uploaded'}
-                            style={{ maxWidth: '10%', height: 'auto' }}
+                            width={100}  // Set appropriate width based on your maxWidth (10% of container)
+                            height={100} // Set appropriate height to maintain aspect ratio
+                            style={{
+                                width: '10%',
+                                height: 'auto',
+                                maxWidth: '100%'
+                            }}
+                            quality={75} // Default is 75, adjust between 1-100
+                            priority={false} // Set true if above-the-fold (affects LCP)
                         />
                     </div>
                 )}
@@ -95,5 +104,5 @@ const ImageSection = forwardRef(({ imageUrl: initialUrl, altText: initialAltText
         </div>
     );
 });
-
+ImageSection.displayName = 'ImageSection';
 export default ImageSection;

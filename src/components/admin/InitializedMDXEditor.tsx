@@ -1,16 +1,16 @@
 'use client'
 import type { ForwardedRef } from 'react'
 import '@mdxeditor/editor/style.css'
-import styles from '@/styles/admin/admin.module.css';
+// import styles from '@/styles/admin/admin.module.css';
 import {
     MDXEditor,
     type MDXEditorMethods,
     type MDXEditorProps,
-    CodeBlockEditorDescriptor,
-    DiffSourceToggleWrapper,
-    GenericJsxEditor,
-    InsertFrontmatter,
-    JsxComponentDescriptor,
+    // CodeBlockEditorDescriptor,
+    // DiffSourceToggleWrapper,
+    // GenericJsxEditor,
+    // InsertFrontmatter,
+    // JsxComponentDescriptor,
     UndoRedo,
     codeBlockPlugin,
     codeMirrorPlugin,
@@ -20,6 +20,7 @@ import {
     imagePlugin,
     jsxPlugin,
     linkPlugin,
+    linkDialogPlugin,
     listsPlugin,
     markdownShortcutPlugin,
     quotePlugin,
@@ -30,10 +31,11 @@ import {
     Separator,
     BlockTypeSelect,
     BoldItalicUnderlineToggles,
-    ListsToggle,
-    InsertImage,
+    // ListsToggle,
+    // InsertImage,
     InsertTable,
-    InsertThematicBreak
+    InsertThematicBreak,
+    CreateLink
 
 } from '@mdxeditor/editor'
 
@@ -57,7 +59,7 @@ export default function InitializedMDXEditor({
                                                  ...props
                                              }: { editorRef: ForwardedRef<MDXEditorMethods> | null } & MDXEditorProps) {
     return (
-        <div className={styles.EditorWrapper}>
+        <div>
             <MDXEditor
                 markdown={markdown} // ✅ Use the passed markdown prop
                 onChange={onChange} // ✅ Ensure onChange updates the state in the parent component
@@ -72,6 +74,7 @@ export default function InitializedMDXEditor({
                     sandpackPlugin(),
                     jsxPlugin(),
                     linkPlugin(),
+                    linkDialogPlugin(),
                     codeBlockPlugin(),
                     frontmatterPlugin(),
                     codeMirrorPlugin(),
@@ -86,9 +89,10 @@ export default function InitializedMDXEditor({
                                 <Separator />
                                 <BoldItalicUnderlineToggles />
                                 <Separator />
-                                <ListsToggle />
-                                <Separator />
-                                <InsertImage />
+                                {/*<ListsToggle />*/}
+                                {/*<Separator />*/}
+                                {/*<InsertImage />*/}
+                                <CreateLink />
                                 <Separator />
                                 <InsertTable />
                                 <Separator />

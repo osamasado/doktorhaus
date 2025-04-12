@@ -1,9 +1,8 @@
 'use server';
 
 import { notFound } from "next/navigation";
-import {getHomePage, getPageBySlug} from "@/lib/controllers/pageController";
+import {getHomePage} from "@/lib/controllers/pageController";
 import SectionRenderer from "@/components/frontend/SectionRenderer";
-import prisma from "@/lib/prisma/prisma";
 import { processSection } from '@/utils/sectionProcessor';
 
 // Generate metadata
@@ -31,10 +30,14 @@ const HomePage = async () => {
 
                 // Process section data based on type
                 const processedSection = await processSection(section);
+                console.log()
                 if (!processedSection) return null;
 
                 return (
-                    <SectionRenderer section={processedSection} />
+                    <SectionRenderer
+                        key={`section-${index}-${section.id || section.type}`}
+                        section={processedSection}
+                    />
                 );
             })}
         </div>

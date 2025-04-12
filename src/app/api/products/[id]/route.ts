@@ -127,7 +127,7 @@ export async function PUT(request: Request, {params}: { params: { id: string } }
         await mkdir(productFolder, {recursive: true});
 
         // Helper function to process files
-        const processFiles = async (files: File[], existingFiles: any[], type: 'images' | 'documents') => {
+        const processFiles = async (files: File[], existingFiles: [], type: 'images' | 'documents') => {
             const newPaths: string[] = [];
 
             // Delete existing files from disk

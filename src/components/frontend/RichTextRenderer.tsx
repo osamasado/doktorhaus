@@ -3,6 +3,7 @@ import remarkGfm from 'remark-gfm';
 import rehypeRaw from 'rehype-raw';
 import {Prism as SyntaxHighlighter} from 'prism-react-renderer';
 import {ClipboardIcon} from '@heroicons/react/24/outline';
+import Image from "next/image";
 
 const RichTextRenderer = ({content}) => {
     return (
@@ -12,7 +13,7 @@ const RichTextRenderer = ({content}) => {
                 remarkPlugins={[remarkGfm]}
                 rehypePlugins={[rehypeRaw]}
                 components={{
-                    code({node, inline, className, children, ...props}) {
+                    code({inline, className, children, ...props}) {
                         const match = /language-(\w+)/.exec(className || '');
                         return !inline && match ? (
                             <div className="relative">
@@ -38,17 +39,19 @@ const RichTextRenderer = ({content}) => {
                     },
                     img: ({src, alt}) => (
                         <div className="my-4">
-                            <img
+                            <Image
                                 src={src}
                                 alt={alt}
                                 className="rounded-lg shadow-md w-full max-h-96 object-contain"
                                 loading="lazy"
+                                width={500}
+                                height={300}
                             />
                             {alt && <p className="text-center text-sm text-gray-500 mt-2">{alt}</p>}
                         </div>
                     ),
-                    p: ({ node, ...props }) => <p className="text-left" {...props} />,
-                    ul: ({ node, ...props }) => <ul className="text-left" {...props} />,
+                    p: ({ _unused, ...props }) => <p className="text-left" {...props} />,
+                    ul: ({ _unused, ...props }) => <ul className="text-left" {...props} />,
                 }}
             >
                 {content}

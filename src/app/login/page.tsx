@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Form, Button, Alert, Container, Row, Col, Card } from 'react-bootstrap';
+import Link from "next/link";
 
 export default function LoginPage() {
     const [email, setEmail] = useState('test@test.de');
@@ -80,11 +81,17 @@ export default function LoginPage() {
 
                             <div className="mt-3 text-center">
                                 <small>
-                                    Don’t have an account? <a href="/register">Register here</a>
+                                    Don’t have an account?{' '}
+                                    <Link href={"/register"} className="text-blue-500 hover:underline">
+                                        Register here
+                                    </Link>
                                 </small>
                                 <br />
                                 <small>
-                                    Forgot your password? <a href="/forget-password">Reset it here</a>
+                                    Forgot your password?{' '}
+                                    <Link href={"/forget-password"} className="text-blue-500 hover:underline">
+                                        Reset it here
+                                    </Link>
                                 </small>
                             </div>
                         </Card.Body>

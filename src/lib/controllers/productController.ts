@@ -23,7 +23,7 @@ export async function getSlides() {
         }));
         return slides
     } catch (error) {
-        return NextResponse.json({ error: 'Failed to fetch products' }, { status: 500 });
+        return NextResponse.json({ message: 'Failed to fetch products', error }, { status: 500 });
     }
 }
 
@@ -69,7 +69,7 @@ export async function getProductById(id: string) {
 
     } catch (error) {
         return NextResponse.json(
-            { error: 'Internal server error' },
+            { message: 'Internal server error', error },
             { status: 500 }
         );
     }

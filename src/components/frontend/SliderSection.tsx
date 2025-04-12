@@ -7,6 +7,7 @@ import 'swiper/css/navigation';
 import 'swiper/css/pagination';
 import '@/styles/frontend/slider.css';
 import Link from 'next/link';
+import Image from 'next/image';
 
 export default function SliderSection({
                                           title = '',
@@ -19,7 +20,7 @@ export default function SliderSection({
     return (
         <div>
             <div className="slider-container">
-                {/*{title && <h2 className="slider-title">{title}</h2>}*/}
+                {title && <h2 className="slider-title hidden">{title}</h2>}
 
                 <Swiper
                     modules={[
@@ -46,11 +47,13 @@ export default function SliderSection({
                     {slides.map((slide) => (
                         <SwiperSlide key={slide.id}>
                             <div className="swiper-slide">
-                                <img
+                                <Image
                                     src={slide.image}
                                     alt={slide.title}
                                     className="slide-image"
                                     loading="lazy"
+                                    width={500}
+                                    height={300}
                                 />
                                 <div className="slide-caption">
                                     <h3 className="slide-title">{slide.title}</h3>

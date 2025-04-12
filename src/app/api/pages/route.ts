@@ -1,6 +1,5 @@
-import { NextResponse } from "next/server";
+import {NextResponse} from "next/server";
 import prisma from "@/lib/prisma/prisma";
-import {Section} from "@/lib/types"; // Make sure prisma client is initialized
 
 // GET all pages
 export async function GET() {
@@ -8,7 +7,7 @@ export async function GET() {
         const pages = await prisma.page.findMany();
         return NextResponse.json(pages);
     } catch (error) {
-        return NextResponse.json({ error: 'Failed to fetch pages' }, { status: 500 });
+        return NextResponse.json({ message: 'Failed to fetch pages', error }, { status: 500 });
     }
 }
 
@@ -38,7 +37,7 @@ export async function POST(request: Request) {
 
             // 2. Then create sections with their services
             await Promise.all(
-                sections.map(async (section: any) => {
+                sections.map(async (section) => {
                     const sectionData = {
                         title: section.title,
                         type: section.type,
@@ -48,14 +47,14 @@ export async function POST(request: Request) {
                     };
 
                     // Create section
-                    const createdSection = await prisma.section.create({
+                    return await prisma.section.create({
                         data: {
                             ...sectionData,
                             // Only add services if this is a SERVICES_SECTION
                             ...(section.type === 'SERVICES_SECTION' && section.content?.services
                                 ? {
                                     services: {
-                                        create: section.content.services.map((service: any) => ({
+                                        create: section.content.services.map((service) => ({
                                             title: service.title,
                                             shortDescription: service.shortDescription,
                                             longDescription: service.longDescription,
@@ -67,8 +66,6 @@ export async function POST(request: Request) {
                                 : {})
                         }
                     });
-
-                    return createdSection;
                 })
             );
 

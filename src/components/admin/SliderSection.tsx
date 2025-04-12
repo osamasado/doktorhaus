@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Form, Button } from 'react-bootstrap';
 
-const SliderSection = ({ isDynamic, onContentChange }) => {
+const SliderSection = ({ onContentChange }) => {
     const [slides, setSlides] = useState([]);
 
     const handleAddSlide = () => {

@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { Form, Button, Alert, Container, Row, Col, Card } from 'react-bootstrap';
+import Link from "next/link";
 
 export default function ResetPasswordPage() {
     const [email, setEmail] = useState('');
@@ -68,7 +69,10 @@ export default function ResetPasswordPage() {
 
                             <div className="mt-3 text-center">
                                 <small>
-                                    Remembered your password? <a href="/login">Login here</a>
+                                    Remembered your password?{' '}
+                                    <Link href={"/login"} className="text-blue-500 hover:underline">
+                                        Login here
+                                    </Link>
                                 </small>
                             </div>
                         </Card.Body>

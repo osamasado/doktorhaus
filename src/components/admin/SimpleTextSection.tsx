@@ -57,4 +57,6 @@ const SimpleTextSection = forwardRef(({ text: initialValue, onChange }: SimpleTe
     );
 });
 
+SimpleTextSection.displayName = 'SimpleTextSection';
+
 export default SimpleTextSection;

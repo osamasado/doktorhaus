@@ -1,12 +1,9 @@
 'use client';
 
-import {Swiper, SwiperSlide} from 'swiper/react';
-import {Autoplay, Navigation, Pagination} from 'swiper/modules';
 import 'swiper/css';
 import 'swiper/css/navigation';
 import 'swiper/css/pagination';
 import '@/styles/frontend/slider.css';
-import Link from 'next/link';
 
 export default function SimpleTextSection({
                                               title = '',

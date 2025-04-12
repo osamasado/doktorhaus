@@ -67,7 +67,7 @@ export default function HeaderForm() {
                 URL.revokeObjectURL(logoPreview);
             }
         };
-    }, []);
+    }, [backgroundPreview]);
 
     const handleReset = () => {
         setHeader({

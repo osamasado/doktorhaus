@@ -2,6 +2,7 @@
 
 import { RichTextRenderer } from "@/components/frontend/index";
 import { TextImageSectionProps } from "@/lib/types/sections";
+import Image from 'next/image';
 
 export default function TextImageSection({
                                              title = '',
@@ -35,11 +36,13 @@ export default function TextImageSection({
                 {/* Image Column */}
                 <div className="md:w-1/2">
                     {imageUrl && (
-                        <img
+                        <Image
                             src={imageUrl}
                             alt={altText}
                             className="w-full h-auto rounded-lg shadow-lg object-cover"
                             loading="lazy"
+                            width={500}
+                            height={300}
                         />
                     )}
                 </div>

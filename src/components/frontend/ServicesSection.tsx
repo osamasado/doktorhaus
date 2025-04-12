@@ -4,6 +4,7 @@ import { useState } from 'react'
 import '@/styles/frontend/services.css';
 import {ServicesSectionProps} from "@/lib/types/sections";
 import Link from 'next/link';
+import Image from 'next/image';
 
 export default function ServicesSection({
                                            title = '',
@@ -32,11 +33,13 @@ export default function ServicesSection({
                         >
                             {/* Image Container with Fixed Aspect Ratio */}
                             <div className="relative pt-[56.25%] overflow-hidden"> {/* 16:9 aspect ratio */}
-                                <img
+                                <Image
                                     src={service.imageUrl}
                                     alt={service.imageAltText}
                                     className="absolute top-0 left-0 w-full h-full object-cover"
                                     loading="lazy"
+                                    width={500}
+                                    height={300}
                                 />
                             </div>
 

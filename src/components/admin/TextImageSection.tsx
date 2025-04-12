@@ -113,4 +113,6 @@ const TextImageSection = forwardRef(({
     );
 });
 
+TextImageSection.displayName = 'TextImageSection';
+
 export default TextImageSection;

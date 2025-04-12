@@ -4,14 +4,6 @@ import Image from 'next/image';
 import {RichTextRenderer} from "@/components/frontend";
 import {getServiceById} from "@/lib/controllers/serviceController";
 
-interface Service {
-    id: number;
-    title: string;
-    imageUrl: string;
-    imageAltText: string;
-    longDescription: string;
-}
-
 interface ServiceDetailPageParams {
     params: Promise<{ id: string }>;
 }

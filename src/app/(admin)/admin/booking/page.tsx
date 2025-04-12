@@ -44,6 +44,7 @@ export default function BookingsPage() {
     const [isEditMode, setIsEditMode] = useState<boolean>(false);
     const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
     const [saveError, setSaveError] = useState<string>('');
+    const [fetchError, setFetchError] = useState<string>('');
     const [users, setUsers] = useState<{ id: number, name: string }[]>([]);
     const [units, setUnits] = useState<{ id: number, name: string, productTitle: string }[]>([]);
     const [currentPage, setCurrentPage] = useState(1);
@@ -128,8 +129,6 @@ export default function BookingsPage() {
         });
     }, [units, bookings]);
 
-
-
     // Fetch bookings, users, and units from the API
     // Fetch all data
     useEffect(() => {
@@ -145,9 +144,15 @@ export default function BookingsPage() {
                 ]);
 
                 // Check if all responses are OK
-                if (!bookingsResponse.ok) throw new Error('Failed to fetch bookings');
-                if (!unitsResponse.ok) throw new Error('Failed to fetch units');
-                if (!usersResponse.ok) throw new Error('Failed to fetch users');
+                if (!bookingsResponse.ok) {
+                    setFetchError('Failed to fetch bookings');
+                }
+                if (!unitsResponse.ok){
+                    setFetchError('Failed to fetch units');
+                }
+                if (!usersResponse.ok) {
+                    setFetchError('Failed to fetch users');
+                }
 
                 // Parse all responses
                 const [bookingsData, unitsData, usersData] = await Promise.all([
@@ -315,7 +320,7 @@ export default function BookingsPage() {
 
     // Pagination controls
     const renderPagination = () => {
-        let items = [];
+        const items = [];
 
         // Previous button
         items.push(
@@ -367,6 +372,14 @@ export default function BookingsPage() {
         <div className="flex justify-center items-center h-64">
             <FaSpinner className="animate-spin text-4xl text-blue-500"/>
             <span className="ml-2 text-lg">Loading...</span>
+        </div>
+    );
+
+
+    if (loading) return (
+        <div className="text-center text-red-500">
+            <h2>Something went wrong!</h2>
+            <p>{fetchError}</p>
         </div>
     );
 
@@ -542,13 +555,6 @@ export default function BookingsPage() {
                         {renderPagination()}
                     </Pagination>
                 </div>
-            )}
-
-            {/* Show message when no bookings exist */}
-            {bookings.length === 0 && !loading && (
-                <Alert variant="info" className="mt-3">
-                    No bookings found. Create your first booking using the "Add New Booking" button.
-                </Alert>
             )}
 
             {/* Modal for Adding/Editing Bookings */}

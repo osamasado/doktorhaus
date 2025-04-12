@@ -1,5 +1,5 @@
 'use client'
-import React, {useEffect, useRef, useState} from 'react'
+import React, { useRef } from 'react'
 import {ForwardRefEditor} from './ForwardRefEditor'
 import {type MDXEditorMethods} from '@mdxeditor/editor'
 

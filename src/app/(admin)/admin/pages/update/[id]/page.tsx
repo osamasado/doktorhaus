@@ -5,6 +5,7 @@ import {Modal, Button, Form} from 'react-bootstrap';
 import {SectionForm, SectionTable} from '@/components/admin';
 import {Section} from '@/lib/types';
 import { useRouter } from "next/navigation";
+import {FaSpinner} from "react-icons/fa";
 
 
 const UpdatePageForm = ({ params }: { params: Promise<{ id: string }> }) => {
@@ -33,10 +34,9 @@ const UpdatePageForm = ({ params }: { params: Promise<{ id: string }> }) => {
             try {
                 const response = await fetch(`/api/pages/${id}`);
                 if (!response.ok) {
-                    return NextResponse.json(
-                        { error: 'Failed to fetch page' },
-                        { status: 400 }
-                    );
+                    const errorData = await response.json();
+                    setError(errorData.error || 'Failed to save page');
+                    return;
                 }
                 const data = await response.json();
                 setTitle(data.title);
@@ -44,14 +44,14 @@ const UpdatePageForm = ({ params }: { params: Promise<{ id: string }> }) => {
                 setLink(data.link);
                 setSections(data.sections);
                 setLoading(false);
-            } catch (err: any) {
+            } catch (err: unknown) {
                 setError(err.message);
                 setLoading(false);
             }
         };
 
         fetchPage();
-    }, []);
+    }, [id]);
 
 
 
@@ -144,20 +144,24 @@ const UpdatePageForm = ({ params }: { params: Promise<{ id: string }> }) => {
                 });
 
                 if (!response.ok) {
-                    return NextResponse.json(
-                        { error: 'Failed to save page' },
-                        { status: 400 }
-                    );
-                };
+                    const errorData = await response.json();
+                    setError(errorData.error || 'Failed to save page');
+                    return;
+                }
                 router.push("/admin/pages");
-            } catch (err: any) {
+            } catch (err: unknown) {
                 console.log(err.message);
             }
 
         }
     };
 
-    if (loading) return <p>Loading...</p>;
+    if (loading) return (
+        <div className="flex justify-center items-center h-64">
+            <FaSpinner className="animate-spin text-4xl text-blue-500"/>
+            <span className="ml-2 text-lg">Loading...</span>
+        </div>
+    );
 
     return (
         <div>

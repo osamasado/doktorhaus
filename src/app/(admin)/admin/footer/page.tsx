@@ -72,7 +72,7 @@ export default function FooterForm() {
                 URL.revokeObjectURL(backgroundPreview);
             }
         };
-    }, []);
+    }, [backgroundPreview]);
 
     const handleReset = () => {
         setFooter({

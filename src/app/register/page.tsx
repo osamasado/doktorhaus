@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Form, Button, Alert, Container, Row, Col, Card } from 'react-bootstrap';
+import Link from "next/link";
 
 export default function RegisterPage() {
     const [username, setUsername] = useState('');
@@ -145,8 +146,14 @@ export default function RegisterPage() {
                             </Form>
 
                             <div className="mt-3 text-center">
-                                <small>
-                                    Already have an account? <a href="/login">Login here</a>
+                                <small className="text-gray-500">
+                                    Already have an account?{' '}
+                                    <Link
+                                        href={"/login"}
+                                        className="font-medium text-blue-600 hover:underline"
+                                    >
+                                        Login here
+                                    </Link>
                                 </small>
                             </div>
                         </Card.Body>

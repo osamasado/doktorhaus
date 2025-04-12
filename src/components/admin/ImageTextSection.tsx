@@ -112,5 +112,5 @@ const ImageTextSection = forwardRef(({
         </div>
     );
 });
-
+ImageTextSection.displayName = 'ImageTextSection';
 export default ImageTextSection;

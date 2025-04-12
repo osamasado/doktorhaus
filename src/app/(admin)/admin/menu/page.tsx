@@ -1,6 +1,6 @@
 "use client";
 
-import React, {useState, useEffect} from "react";
+import React, {useState, useEffect, useCallback} from "react";
 import {Button, Modal, Form, Table} from "react-bootstrap";
 import {BsPencilSquare, BsTrash, BsPlus, BsListUl, BsFolder, BsFolder2Open} from "react-icons/bs";
 import {FaSpinner} from "react-icons/fa";
@@ -33,7 +33,7 @@ export default function MenusPage() {
     const [error, setError] = useState<string>("");
 
     // Fetch menus on component mount
-    const fetchMenus = async () => {
+    const fetchMenus = useCallback(async () => {
         try {
             const response = await fetch("/api/menus", {
                 method: "GET",
@@ -52,11 +52,11 @@ export default function MenusPage() {
             console.error("Error fetching menus:", error);
             setError("Failed to fetch menus.");
         }
-    };
+    }, []); // Add any dependencies if needed
 
     useEffect(() => {
         fetchMenus();
-    }, [fetchMenus]);
+    }, [fetchMenus]); // Now stable between renders [fetchMenus]);
 
 
 

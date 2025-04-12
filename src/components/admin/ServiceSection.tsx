@@ -1,8 +1,8 @@
 "use client";
 
-import React, {useState, useEffect, useImperativeHandle, forwardRef, useRef} from 'react';
+import React, {useState, forwardRef, useRef} from 'react';
 import {BsPencilSquare, BsTrash} from "react-icons/bs";
-import {Section, Service} from "@/lib/types";
+import {Service} from "@/lib/types";
 import {Button, Table, Modal} from "react-bootstrap";
 import { ServiceForm } from '@/components/admin/index';
 
@@ -10,7 +10,7 @@ interface ServiceSectionProps {
     initialServices: Service[];
     onChange: (content: { services: Service[] }) => void;
 }
-const ServiceSection = forwardRef(({initialServices, onChange}: ServiceSectionProps, ref) => {
+const ServiceSection = forwardRef(({initialServices, onChange}: ServiceSectionProps) => {
     const [services, setServices] = useState<Service[]>(initialServices || []);
     const [showServiceModal, setShowServiceModal] = useState(false);
     const [selectedService, setSelectedService] = useState<Service | null>(null);
@@ -134,5 +134,7 @@ const ServiceSection = forwardRef(({initialServices, onChange}: ServiceSectionPr
         </div>
     );
 });
+
+ServiceSection.displayName = 'ServiceSection';
 export default ServiceSection;
 

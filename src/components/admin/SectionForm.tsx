@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useImperativeHandle, forwardRef } from 'react';
+import React, { useState, useRef, useImperativeHandle, forwardRef } from 'react';
 import { Form } from 'react-bootstrap';
 import { Section, SectionContent, SectionType } from '@/lib/types';
 import {
@@ -240,5 +240,7 @@ const SectionForm = forwardRef(({ initialSection, newOrder, onChange }: SectionF
         </Form>
     );
 });
+
+SectionForm.displayName = 'SectionForm';
 
 export default SectionForm;

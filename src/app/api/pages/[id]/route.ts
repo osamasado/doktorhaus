@@ -110,7 +110,7 @@ export async function PUT(request: Request, { params }: { params: { id: string }
 
             // 4. Create new sections with their services
             await Promise.all(
-                sections.map(async (section: any) => {
+                sections.map(async (section) => {
                     const sectionData = {
                         title: section.title,
                         type: section.type,
@@ -120,14 +120,14 @@ export async function PUT(request: Request, { params }: { params: { id: string }
                     };
 
                     // Create section
-                    const createdSection = await prisma.section.create({
+                    return await prisma.section.create({
                         data: {
                             ...sectionData,
                             // Only add services if this is a SERVICES_SECTION
                             ...(section.type === 'SERVICES_SECTION' && section.content?.services
                                 ? {
                                     services: {
-                                        create: section.content.services.map((service: any) => ({
+                                        create: section.content.services.map((service) => ({
                                             title: service.title,
                                             shortDescription: service.shortDescription,
                                             longDescription: service.longDescription,
@@ -139,8 +139,6 @@ export async function PUT(request: Request, { params }: { params: { id: string }
                                 : {})
                         }
                     });
-
-                    return createdSection;
                 })
             );
 

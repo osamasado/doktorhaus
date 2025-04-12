@@ -1,5 +1,5 @@
 // app/[slug]/page.tsx
-import type { Metadata, ResolvingMetadata } from 'next'
+import type { Metadata } from 'next'
 
 import { notFound } from 'next/navigation';
 import { getPageBySlug } from '@/lib/controllers/pageController';
@@ -46,7 +46,10 @@ export default async function Page({ params }: PageParams) {
                 if (!processedSection) return null;
 
                 return (
-                    <SectionRenderer section={processedSection} />
+                    <SectionRenderer
+                        key={`section-${index}-${section.id || section.type}`}
+                        section={processedSection}
+                    />
                 );
             })}
         </div>

@@ -93,10 +93,9 @@ export default function ProductsPage() {
             const response = await fetch("/api/products");
 
             if (!response.ok) {
-                return NextResponse.json(
-                    { error: 'Failed to fetch products' },
-                    { status: 400 }
-                );
+                const errorData = await response.json();
+                setErrors(errorData.error || 'Failed to save product');
+                return;
             }
 
             const data = await response.json();
