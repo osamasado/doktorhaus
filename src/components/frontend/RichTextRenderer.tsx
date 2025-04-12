@@ -50,8 +50,8 @@ const RichTextRenderer = ({content}) => {
                             {alt && <p className="text-center text-sm text-gray-500 mt-2">{alt}</p>}
                         </div>
                     ),
-                    p: ({ _, ...props }) => <p className="text-left" {...props} />,
-                    ul: ({ _, ...props }) => <ul className="text-left" {...props} />,
+                    // p: ({ _, ...props }) => <p className="text-left" {...props} />,
+                    // ul: ({ _, ...props }) => <ul className="text-left" {...props} />,
                 }}
             >
                 {content}

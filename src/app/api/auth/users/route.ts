@@ -8,7 +8,7 @@ export async function GET() {
         const users = await prisma.user.findMany();
         return NextResponse.json(users);
     } catch (error) {
-        return NextResponse.json({message: 'Failed to fetch users', error }, {status: 500});
+        return NextResponse.json({message: 'Failed to fetch users', error}, {status: 500});
     }
 }
 
@@ -30,16 +30,16 @@ export async function POST(req: NextRequest) {
         const existingUser = await prisma.user.findFirst({
             where: {
                 OR: [
-                    { username: userData.username },
-                    { email: userData.email }
+                    {username: userData.username},
+                    {email: userData.email}
                 ]
             }
         });
 
         if (existingUser) {
             return NextResponse.json(
-                { message: 'Username or email already exists.' },
-                { status: 400 }
+                {message: 'Username or email already exists.'},
+                {status: 400}
             );
         }
 
@@ -81,7 +81,14 @@ export async function POST(req: NextRequest) {
         // });
 
         // Return user without password
-        const { password: _, ...userWithoutPassword } = user;
+        const userWithoutPassword = {
+            username: user.username,
+            firstName: userData.firstname,
+            lastName: userData.lastname,
+            email: userData.email,
+            phone: userData.phone,
+            role: userData.role
+        };
 
         return NextResponse.json(userWithoutPassword, {status: 201});
     } catch (error) {
