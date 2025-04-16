@@ -5,7 +5,7 @@ import { Button, Table } from "react-bootstrap";
 import {BsPencilSquare, BsPlus, BsTrash} from "react-icons/bs";
 import { useRouter } from "next/navigation";
 import {FaSpinner} from "react-icons/fa";
-
+import { Page } from '@/lib/types';
 
 export default function ViewPages() {
     const [pages, setPages] = useState<Page[]>([]);

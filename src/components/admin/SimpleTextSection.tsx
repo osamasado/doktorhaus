@@ -18,7 +18,7 @@ const SimpleTextSection = forwardRef(({ text: initialValue, onChange }: SimpleTe
     }, [initialValue]);
 
     // Handle text change
-    const handleContentTextChange = (e) => {
+    const handleContentTextChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const value = e.target.value;
         setText(value);
         onChange({ text: value });

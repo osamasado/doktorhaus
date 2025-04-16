@@ -1,5 +1,6 @@
 import {NextResponse} from "next/server";
 import prisma from "@/lib/prisma/prisma";
+import {Section} from "@/lib/types";
 
 // GET all pages
 export async function GET() {
@@ -37,7 +38,7 @@ export async function POST(request: Request) {
 
             // 2. Then create sections with their services
             await Promise.all(
-                sections.map(async (section) => {
+                sections.map(async (section: Section) => {
                     const sectionData = {
                         title: section.title,
                         type: section.type,
@@ -51,7 +52,7 @@ export async function POST(request: Request) {
                         data: {
                             ...sectionData,
                             // Only add services if this is a SERVICES_SECTION
-                            ...(section.type === 'SERVICES_SECTION' && section.content?.services
+                            ...(section.type === 'SERVICES_SECTION' && 'services' in section.content!
                                 ? {
                                     services: {
                                         create: section.content.services.map((service) => ({
@@ -63,7 +64,7 @@ export async function POST(request: Request) {
                                         }))
                                     }
                                 }
-                                : {})
+                                : null)
                         }
                     });
                 })
@@ -91,7 +92,7 @@ export async function POST(request: Request) {
         return NextResponse.json(
             {
                 message: "Failed to create Page",
-                error: process.env.NODE_ENV === 'development' ? error.message : null
+                error: process.env.NODE_ENV === 'development' ? error : null
             },
             { status: 500 }
         );

@@ -1,14 +1,14 @@
 'use client';
 
 import '@/styles/frontend/services.css';
-import {ImageSectionProps} from "@/lib/types/sections";
+import {ImageSection} from "@/lib/types/sections";
 import Image from "next/image";
 
-export default function ImageSection({
+export default function ImageSectionComponent({
                                            title = '',
                                            imageUrl = '',
                                            altText = '',
-                                       }: ImageSectionProps) {
+                                       }: ImageSection) {
     return (
         <section className="Image-section">
             <h2 className="services-title">{title}</h2>

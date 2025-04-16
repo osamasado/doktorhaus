@@ -1,8 +1,9 @@
 'use server';
 
+import { Metadata } from 'next';
 import { notFound } from "next/navigation";
 import {getHomePage} from "@/lib/controllers/pageController";
-import SectionRenderer from "@/components/frontend/SectionRenderer";
+import {SectionRendererComponent} from "@/components/frontend/SectionRenderer";
 import { processSection } from '@/utils/sectionProcessor';
 
 // Generate metadata
@@ -34,7 +35,7 @@ const HomePage = async () => {
                 if (!processedSection) return null;
 
                 return (
-                    <SectionRenderer
+                    <SectionRendererComponent
                         key={`section-${index}-${section.id || section.type}`}
                         section={processedSection}
                     />

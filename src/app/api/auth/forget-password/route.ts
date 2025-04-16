@@ -39,35 +39,39 @@ export async function POST(request: Request) {
             email
         )}`;
 
-        const from = process.env.EMAIL_INFO.toLowerCase();
+        const from = (process.env.EMAIL_INFO || 'info@doktorhaus-gmbh.de').toLowerCase();
         const to = email.toLowerCase();
 
         // Send email using Resend
-        try {
-            const {data, error} = await resend.emails.send({
-                from:  `Doktorhaus-gmbh <${from}>`, // Must be a verified domain in Resend
-                to: to,
-                subject: 'Password Reset Request',
-                html: `
+        if(from && to) {
+            try {
+                const {data, error} = await resend.emails.send({
+                    from:  `Doktorhaus-gmbh <${from}>`, // Must be a verified domain in Resend
+                    to: to,
+                    subject: 'Password Reset Request',
+                    html: `
                   <p>You requested a password reset.</p>
                   <p>Click the link below to reset your password:</p>
                   <a href="${resetUrl}">${resetUrl}</a>
                   <p>This link will expire in 1 hour.</p>
                 `,
-            });
+                });
 
-            if (error) {
-                console.error('Error sending email:', error);
+                if (error) {
+                    console.error('Error sending email:', error);
+                    return NextResponse.json({ error: 'Failed to send email' }, {status: 500});
+                }
+
+                console.log('Email sent successfully:', data);
+            } catch (err) {
+                console.error('Error sending email:', err);
                 return NextResponse.json({ error: 'Failed to send email' }, {status: 500});
             }
 
-            console.log('Email sent successfully:', data);
-        } catch (err) {
-            console.error('Error sending email:', err);
-            return NextResponse.json({ error: 'Failed to send email' }, {status: 500});
+            return NextResponse.json({message: 'Password reset link sent successfully'}, {status: 200});
+        } else {
+            return NextResponse.json({message: 'Either From or To Mails is not Found'}, {status: 200});
         }
-
-        return NextResponse.json({message: 'Password reset link sent successfully'}, {status: 200});
 
     } catch (error) {
         console.error('Error during reset password:', error);

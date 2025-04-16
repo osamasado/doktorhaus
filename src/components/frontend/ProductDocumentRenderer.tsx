@@ -1,5 +1,7 @@
 import React from 'react';
 import { DocumentTextIcon, ArrowDownTrayIcon } from '@heroicons/react/24/outline';
+import {ProductDocumentRendererProps} from '@/lib/types/sections'
+
 
 const ProductDocumentRenderer = ({ documents }: ProductDocumentRendererProps) => {
     if (!documents?.length) return null;
@@ -11,7 +13,7 @@ const ProductDocumentRenderer = ({ documents }: ProductDocumentRendererProps) =>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-4">
                 {documents.map((doc) => {
                     // Use the title if available, otherwise generate from filename
-                    const title = doc.title || doc.url.split('/').pop()?.replace(/\.[^/.]+$/, "").replace(/[-_]/g, " ") || "Document";
+                    const title = doc.url.split('/').pop()?.replace(/\.[^/.]+$/, "").replace(/[-_]/g, " ") || "Document";
 
                     return (
                         <div

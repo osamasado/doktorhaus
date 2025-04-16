@@ -1,18 +1,20 @@
 'use client';
 
-import { useState } from 'react'
+import { useState } from 'react';
 import '@/styles/frontend/services.css';
-import {ServicesSectionProps} from "@/lib/types/sections";
+import { ServicesSection } from '@/lib/types/sections'; // Changed from ServicesSectionProps to ServicesSection
 import Link from 'next/link';
 import Image from 'next/image';
+import fallbackImage from '../../../public/default/services/fallback.jpg';
 
-export default function ServicesSection({
-                                           title = '',
-                                           services = [],
-                                       }: ServicesSectionProps) {
+export default function ServicesSectionComponent({
+                                                     id,
+                                                     title = '',
+                                                     services = [],
+                                                     className = ''
+                                                 }: ServicesSection) {
     const [currentPage, setCurrentPage] = useState(1);
     const servicesPerPage = 9; // 3x3 grid
-    // Calculate pagination
     const totalPages = Math.ceil(services.length / servicesPerPage);
     const currentServices = services.slice(
         (currentPage - 1) * servicesPerPage,
@@ -20,9 +22,9 @@ export default function ServicesSection({
     );
 
     return (
-        <section className="services-section bg-gray-50">
-            <div className="max-w-7xl mx-auto">
-                <h2 className={`text-3xl font-bold text-gray-800 mb-8`}>{title}</h2>
+        <section id={id} className={`services-section bg-gray-50 ${className}`}>
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+                {title && <h2 className="text-3xl font-bold text-gray-800 mb-8 text-center">{title}</h2>}
 
                 {/* Services Grid */}
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
@@ -32,10 +34,10 @@ export default function ServicesSection({
                             className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow duration-300 h-full flex flex-col"
                         >
                             {/* Image Container with Fixed Aspect Ratio */}
-                            <div className="relative pt-[56.25%] overflow-hidden"> {/* 16:9 aspect ratio */}
+                            <div className="relative pt-[56.25%] overflow-hidden">
                                 <Image
-                                    src={service.imageUrl}
-                                    alt={service.imageAltText}
+                                    src={service.imageUrl || fallbackImage}
+                                    alt={service.imageAltText || service.title}
                                     className="absolute top-0 left-0 w-full h-full object-cover"
                                     loading="lazy"
                                     width={500}
@@ -49,6 +51,7 @@ export default function ServicesSection({
                                 <Link
                                     href={`/services/${service.id}`}
                                     className="text-blue-600 hover:text-blue-800 font-medium inline-flex items-center"
+                                    aria-label={`Learn more about ${service.title}`}
                                 >
                                     Mehr Info
                                     <svg className="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -67,6 +70,7 @@ export default function ServicesSection({
                             onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
                             disabled={currentPage === 1}
                             className="px-4 py-2 rounded-md border border-gray-300 disabled:opacity-50"
+                            aria-label="Previous page"
                         >
                             Previous
                         </button>
@@ -88,6 +92,7 @@ export default function ServicesSection({
                                     key={pageNum}
                                     onClick={() => setCurrentPage(pageNum)}
                                     className={`px-4 py-2 rounded-md ${currentPage === pageNum ? 'bg-blue-600 text-white' : 'border border-gray-300'}`}
+                                    aria-label={`Go to page ${pageNum}`}
                                 >
                                     {pageNum}
                                 </button>
@@ -102,6 +107,7 @@ export default function ServicesSection({
                             <button
                                 onClick={() => setCurrentPage(totalPages)}
                                 className="px-4 py-2 rounded-md border border-gray-300"
+                                aria-label={`Go to last page ${totalPages}`}
                             >
                                 {totalPages}
                             </button>
@@ -111,6 +117,7 @@ export default function ServicesSection({
                             onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
                             disabled={currentPage === totalPages}
                             className="px-4 py-2 rounded-md border border-gray-300 disabled:opacity-50"
+                            aria-label="Next page"
                         >
                             Next
                         </button>

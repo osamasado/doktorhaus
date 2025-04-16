@@ -26,7 +26,7 @@ export default function SectionTable({ sections, onEdit, onDelete }: SectionTabl
                 sections.map((section, index) => (
                     <tr key={section.id}>
                         <td>{index + 1}</td>
-                        <td>{SectionType[section.type]}</td>
+                        <td>{SectionType[section.type as keyof typeof SectionType]}</td>
                         <td>{section.title}</td>
                         <td>{section.order}</td>
                         <td>

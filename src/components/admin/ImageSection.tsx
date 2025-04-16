@@ -70,7 +70,7 @@ const ImageSection = forwardRef(({ imageUrl: initialUrl, altText: initialAltText
                 <Form.Control
                     type="file"
                     accept="image/*"
-                    onChange={(e) => {
+                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
                         const file = e.target.files?.[0];
                         if (file) {
                             handleImageChange(file);

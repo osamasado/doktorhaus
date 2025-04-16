@@ -7,6 +7,10 @@ import {Section} from '@/lib/types';
 import { useRouter } from "next/navigation";
 import {FaSpinner} from "react-icons/fa";
 
+interface SectionFormRef {
+    validateAndSubmit: () => boolean; // or Promise<boolean> if async
+}
+
 
 const UpdatePageForm = ({ params }: { params: Promise<{ id: string }> }) => {
     const [showSectionModal, setShowSectionModal] = useState(false);
@@ -25,7 +29,7 @@ const UpdatePageForm = ({ params }: { params: Promise<{ id: string }> }) => {
     const [linkError, setLinkError] = useState<string>('');
 
     // Ref to access the SectionForm's validation function
-    const sectionFormRef = useRef(null);
+    const sectionFormRef = useRef<SectionFormRef>(null);
     const router = useRouter();
     const { id } = React.use(params);
 
@@ -44,8 +48,8 @@ const UpdatePageForm = ({ params }: { params: Promise<{ id: string }> }) => {
                 setLink(data.link);
                 setSections(data.sections);
                 setLoading(false);
-            } catch (err: unknown) {
-                setError(err.message);
+            } catch (error: unknown) {
+                console.log(error);
                 setLoading(false);
             }
         };
@@ -106,7 +110,7 @@ const UpdatePageForm = ({ params }: { params: Promise<{ id: string }> }) => {
     };
 
 // Function to handle section delete
-    const handleDeleteSection = (id: string) => {
+    const handleDeleteSection = (id: number) => {
         const updatedSections = sections.filter((section) => section.id !== id);
         setSections(updatedSections);
     };
@@ -149,8 +153,8 @@ const UpdatePageForm = ({ params }: { params: Promise<{ id: string }> }) => {
                     return;
                 }
                 router.push("/admin/pages");
-            } catch (err: unknown) {
-                console.log(err.message);
+            } catch (error: unknown) {
+                console.log(error);
             }
 
         }

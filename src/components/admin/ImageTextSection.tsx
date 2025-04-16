@@ -12,6 +12,10 @@ interface ImageTextSectionProps {
     onChange: (content: { text: string; imageUrl: string; altText: string;  }) => void;
 }
 
+interface SectionRef {
+    validate: () => boolean;
+}
+
 const ImageTextSection = forwardRef(({
                                          text: initialContentText,
                                          imageUrl: initialImageUrl,
@@ -25,8 +29,8 @@ const ImageTextSection = forwardRef(({
     const [imageError, setImageError] = useState<string>('');
 
     // Refs to access child components' validation functions
-    const longTextSectionRef = useRef(null);
-    const imageSectionRef = useRef(null);
+    const longTextSectionRef = useRef<SectionRef>(null);
+    const imageSectionRef = useRef<SectionRef>(null);
 
     // Update the local state if the `initialValue` prop changes
     useEffect(() => {
@@ -39,7 +43,7 @@ const ImageTextSection = forwardRef(({
     const handleImageChange = (imageData: { imageUrl: string; altText: string }) => {
         setImageUrl(imageData.imageUrl);
         setAltText(imageData.altText);
-        setTextError(false);
+        setImageError('');
         onChange({
             text: text,
             imageUrl: imageData.imageUrl,
@@ -49,7 +53,7 @@ const ImageTextSection = forwardRef(({
 
     const handleContentChange = (contentData: { text: string }) => {
         setContentText(contentData.text);
-        setTextError(false);
+        setTextError('');
         onChange({
             text: contentData.text,
             imageUrl: imageUrl,
@@ -99,13 +103,13 @@ const ImageTextSection = forwardRef(({
                     imageUrl={imageUrl}
                     altText={altText}
                     onChange={handleImageChange}
-                    isInvalid={imageError}
+                    isInvalid={imageError !== ''}
                     ref={imageSectionRef}
                 />
                 <LongTextSection
                     text={text}
                     onChange={handleContentChange}
-                    isInvalid={textError}
+                    isInvalid={textError !== ''}
                     ref={longTextSectionRef}
                 />
             </Form.Group>

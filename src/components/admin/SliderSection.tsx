@@ -1,15 +1,25 @@
 import React, { useState } from 'react';
 import { Form, Button } from 'react-bootstrap';
 
-const SliderSection = ({ onContentChange }) => {
-    const [slides, setSlides] = useState([]);
+interface Slide {
+    image: string;
+    description: string;
+    link: string;
+}
+
+interface SliderSectionProps {
+    onContentChange: (slides: Slide[]) => void;
+}
+
+const SliderSection: React.FC<SliderSectionProps> = ({ onContentChange }) => {
+    const [slides, setSlides] = useState<Slide[]>([]);
 
     const handleAddSlide = () => {
-        const newSlide = { image: '', description: '', link: '' };
+        const newSlide: Slide = { image: '', description: '', link: '' };
         setSlides([...slides, newSlide]);
     };
 
-    const handleSlideChange = (index, field, value) => {
+    const handleSlideChange = (index: number, field: keyof Slide, value: string) => {
         const updatedSlides = slides.map((slide, i) =>
             i === index ? { ...slide, [field]: value } : slide
         );
@@ -27,12 +37,14 @@ const SliderSection = ({ onContentChange }) => {
                         placeholder="Image URL"
                         value={slide.image}
                         onChange={(e) => handleSlideChange(index, 'image', e.target.value)}
+                        className="mb-2"
                     />
                     <Form.Control
                         type="text"
                         placeholder="Description"
                         value={slide.description}
                         onChange={(e) => handleSlideChange(index, 'description', e.target.value)}
+                        className="mb-2"
                     />
                     <Form.Control
                         type="text"

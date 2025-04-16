@@ -3,7 +3,7 @@
 
 import {useState, useEffect} from 'react';
 import {Modal, Form, Button, Alert} from 'react-bootstrap';
-import {Unit, UnitFormData} from '@/types';
+import {Unit, UnitFormData} from '@/lib/types';
 
 interface UnitFormModalProps {
     show: boolean;
@@ -113,7 +113,7 @@ export default function UnitFormModal({
                             as="textarea"
                             rows={3}
                             name="description"
-                            value={formData.description}
+                            value={formData.description ?? ''}
                             onChange={handleChange}
                         />
                     </Form.Group>
@@ -122,7 +122,7 @@ export default function UnitFormModal({
                         <Form.Label>Status</Form.Label>
                         <Form.Select
                             name="status"
-                            value={formData.status}
+                            value={formData.status ?? ''}
                             onChange={handleChange}
                             required
                         >

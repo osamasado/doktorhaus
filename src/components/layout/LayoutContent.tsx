@@ -14,7 +14,7 @@ export default function LayoutContent({ children }: { children: React.ReactNode 
             {isLoading ? (
                 <div className="h-20 bg-gray-200 animate-pulse"></div>
             ) : (
-                header && <Header {...header} className="header-gradient text-white" />
+                header && <Header />
             )}
 
             <main key={pathname} className="flex-grow">
@@ -25,7 +25,7 @@ export default function LayoutContent({ children }: { children: React.ReactNode 
             {isLoading ? (
                 <div className="h-32 bg-gray-200 animate-pulse"></div>
             ) : (
-                footer && <Footer {...footer} className="bg-dark text-white" />
+                footer && <Footer />
             )}
         </div>
     );

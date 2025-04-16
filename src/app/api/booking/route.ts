@@ -75,7 +75,7 @@ export async function POST(request: Request) {
         return NextResponse.json([booking , updatedUnit], { status: 201 });
     } catch (error) {
         return NextResponse.json(
-            { error: error.message },
+            { error: error },
             { status: 400 }
         );
     }

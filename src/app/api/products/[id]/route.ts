@@ -5,9 +5,34 @@ import {mkdir,readdir, rmdir , writeFile, unlink} from 'fs/promises';
 import prisma from '@/lib/prisma/prisma';
 import {existsSync} from 'fs';
 
-export async function DELETE(request: Request, { params }: { params: { id: string } }) {
+interface ProductFile {
+    id: number;
+    productId: number;
+    url: string;
+}
+
+interface UpdateData {
+    title: string;
+    description: string;
+    shortDescription?: string;
+    productStatus: string;
+    withGarage: boolean;
+    withPark: boolean;
+    sliderImage: string | null;
+    images?: {
+        deleteMany: Record<string, never>; // or Prisma.Prisma.ProductImageDeleteManyArgs
+        create: Array<{ url: string }>;
+    };
+    documents?: {
+        deleteMany: Record<string, never>; // or Prisma.Prisma.ProductDocumentDeleteManyArgs
+        create: Array<{ url: string }>;
+    };
+}
+
+export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
     try {
-        const productId = parseInt(params.id);
+        const {id} = await params;
+        const productId = parseInt(id);
         const userId = request.headers.get("x-user-id");
 
         if (!userId) {
@@ -57,10 +82,10 @@ export async function DELETE(request: Request, { params }: { params: { id: strin
             // })
 
             // If you don't have cascade delete, explicitly delete them:
-            prisma.ProductImage.deleteMany({
+            prisma.productImage.deleteMany({
                 where: { productId: productId }
             }),
-            prisma.ProductDocument.deleteMany({
+            prisma.productDocument.deleteMany({
                 where: { productId: productId }
             }),
             prisma.product.delete({
@@ -75,16 +100,17 @@ export async function DELETE(request: Request, { params }: { params: { id: strin
     }
 }
 
-export async function PUT(request: Request, {params}: { params: { id: string } }) {
+export async function PUT(request: Request, {params}: { params: Promise<{ id: string }> }) {
     try {
-        const id = Number(params.id);
-        if (isNaN(id)) {
+        const {id} = await params;
+        const productId = parseInt(id);
+        if (isNaN(productId)) {
             return NextResponse.json({error: "Invalid product ID"}, {status: 400});
         }
 
         // Verify product exists
         const existingProduct = await prisma.product.findUnique({
-            where: {id},
+            where: {id: productId},
             include: {images: true, documents: true}
         });
 
@@ -122,12 +148,13 @@ export async function PUT(request: Request, {params}: { params: { id: string } }
         const productFolder = join(
             process.cwd(),
             "public/uploads/products",
-            `product-${id}`
+            `product-${productId}`
         );
         await mkdir(productFolder, {recursive: true});
 
+
         // Helper function to process files
-        const processFiles = async (files: File[], existingFiles: [], type: 'images' | 'documents') => {
+        const processFiles = async (files: File[], existingFiles: ProductFile[], type: 'images' | 'documents') => {
             const newPaths: string[] = [];
 
             // Delete existing files from disk
@@ -146,7 +173,7 @@ export async function PUT(request: Request, {params}: { params: { id: string } }
                         const fileName = `${Date.now()}-${file.name}`;
                         const filePath = join(productFolder, fileName);
                         await writeFile(filePath, Buffer.from(buffer));
-                        newPaths.push(`/uploads/products/product-${id}/${fileName}`);
+                        newPaths.push(`/uploads/products/product-${productId}/${fileName}`);
                     }
                 }
             }
@@ -167,15 +194,15 @@ export async function PUT(request: Request, {params}: { params: { id: string } }
             const fileName = `slider-${Date.now()}-${sliderImage.name}`;
             const filePath = join(productFolder, fileName);
             await writeFile(filePath, Buffer.from(buffer));
-            sliderImageUrl = `/uploads/products/product-${id}/${fileName}`;
+            sliderImageUrl = `/uploads/products/product-${productId}/${fileName}`;
         }
 
         // Process images and documents
-        const imageUrls = await processFiles(images, existingProduct.images, 'images');
-        const documentUrls = await processFiles(documents, existingProduct.documents, 'documents');
+        const imageUrls = await processFiles(images, existingProduct.images as ProductFile[], 'images');
+        const documentUrls = await processFiles(documents, existingProduct.documents as ProductFile[], 'documents');
 
         // Prepare the update data object
-        const updateData = {
+        const updateData: UpdateData = {
             title,
             description,
             shortDescription,
@@ -200,7 +227,7 @@ export async function PUT(request: Request, {params}: { params: { id: string } }
         }
         // Update product in database
         const updatedProduct = await prisma.product.update({
-            where: {id},
+            where: {id: productId},
             data: updateData,
             include: {
                 images: true,

@@ -21,7 +21,7 @@ const LongTextSection = forwardRef(({ text: initialValue, onChange, isInvalid }:
         const value = content.value;
         setText(value);
         onChange({ text: value });
-        setError(false); // Clear error when the user types
+        setError(''); // Clear error when the user types
     };
 
     // Validate the child form

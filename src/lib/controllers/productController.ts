@@ -1,29 +1,31 @@
-import { NextResponse } from 'next/server'
 import prisma from "@/lib/prisma/prisma";
-import SlideItem from "@types";
+import {SlideItem} from "@/lib/types/sections";
 import { stat } from 'fs/promises';
 import { join } from 'path';
 
-export async function getSlides() {
+
+export async function getSlides(): Promise<SlideItem[]> {
     try {
         const products = await prisma.product.findMany({
             select: {
                 id: true,
                 title: true,
                 shortDescription: true,
-                sliderImage: true, // Assuming this is your image field
+                sliderImage: true,
             }
         });
-        // Transform products into SlideItem array
+
         const slides: SlideItem[] = products.map(product => ({
             id: product.id.toString(),
             title: product.title,
-            description: product.shortDescription || '', // Fallback for optional description
-            image: product.sliderImage || '/public/default/slider/default-slide.jpg' // Fallback for missing image
+            description: product.shortDescription || '',
+            image: product.sliderImage || '/public/default/slider/default-slide.jpg'
         }));
-        return slides
+
+        return slides;
     } catch (error) {
-        return NextResponse.json({ message: 'Failed to fetch products', error }, { status: 500 });
+        console.error('Failed to fetch slides:', error);
+        throw new Error('Failed to fetch slides');
     }
 }
 
@@ -34,10 +36,7 @@ export async function getProductById(id: string) {
             include: { images: true, documents: true, units: true },
         });
         if (!product) {
-            return NextResponse.json(
-                { error: 'Not found' },
-                { status: 404 }
-            );
+            throw new Error('Product not found');
         }
 
         // Enhance documents with file info
@@ -68,10 +67,8 @@ export async function getProductById(id: string) {
         });
 
     } catch (error) {
-        return NextResponse.json(
-            { message: 'Internal server error', error },
-            { status: 500 }
-        );
+        console.error('Error in getProductById:', error);
+        throw error; // Re-throw the error
     }
 }
 

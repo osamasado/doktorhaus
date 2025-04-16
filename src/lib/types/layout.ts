@@ -11,6 +11,14 @@ export interface MenuItem {
     label: string;
     link: string;
 }
+export interface HeaderProps {
+    sloganText?: string;
+    textColor?: string;
+    backgroundColor?: string;
+    logoImage?: string;
+    backgroundImage?: string;
+    menuItems: MenuItem[];
+}
 
 export interface ContactInfo {
     phone?: string;

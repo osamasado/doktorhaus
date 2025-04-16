@@ -32,16 +32,23 @@ export default function MenusPage() {
     const [selectedMenuItem, setSelectedMenuItem] = useState<MenuItem | null>(null);
     const [error, setError] = useState<string>("");
 
+    const buildTree = useCallback((items: MenuItem[], parentId: number | null = null): MenuItem[] => {
+        return items
+            .filter((item) => item.parentId === parentId)
+            .map((item) => ({
+                ...item,
+                children: buildTree(items, item.id), // will still work fine due to closure
+            }));
+    }, []);
+
+
     // Fetch menus on component mount
     const fetchMenus = useCallback(async () => {
         try {
-            const response = await fetch("/api/menus", {
-                method: "GET",
-            });
+            const response = await fetch("/api/menus", { method: "GET" });
             const data = await response.json();
 
-            // Transform menuItems into a tree structure
-            const menusWithTree = data.map((menu) => ({
+            const menusWithTree = data.map((menu: Menu) => ({
                 ...menu,
                 menuItems: buildTree(menu.menuItems || []),
             }));
@@ -52,7 +59,8 @@ export default function MenusPage() {
             console.error("Error fetching menus:", error);
             setError("Failed to fetch menus.");
         }
-    }, [menus]); // Add any dependencies if needed
+    }, [buildTree]);
+
 
     useEffect(() => {
         fetchMenus();
@@ -91,7 +99,8 @@ export default function MenusPage() {
                 setError(data.message || "Failed to save menu.");
             }
         } catch (error) {
-            setError("Something went wrong.", error);
+            console.log('Error: ', error);
+            setError("Something went wrong.");
         }
     };
 
@@ -168,7 +177,8 @@ export default function MenusPage() {
                 setError(data.message || "Failed to save menu item.");
             }
         } catch (error) {
-            setError("Something went wrong.", error);
+            console.log('Error: ', error);
+            setError("Something went wrong.");
         }
     };
 
@@ -325,14 +335,7 @@ export default function MenusPage() {
         }, []);
     };
 
-    const buildTree = (items: MenuItem[], parentId: number | null = null): MenuItem[] => {
-        return items
-            .filter((item) => item.parentId === parentId)
-            .map((item) => ({
-                ...item,
-                children: buildTree(items, item.id),
-            }));
-    };
+
 
     const getValidParents = (items: MenuItem[], selectedItem: MenuItem): MenuItem[] => {
         // Flatten the tree to get all items

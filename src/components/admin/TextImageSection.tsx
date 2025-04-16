@@ -12,6 +12,10 @@ interface TextImageSectionProps {
     onChange: (content: { text: string; imageUrl: string; altText: string;  }) => void;
 }
 
+interface SectionRef {
+    validate: () => boolean;
+}
+
 const TextImageSection = forwardRef(({
                                          text: initialContentText,
                                          imageUrl: initialImageUrl,
@@ -25,8 +29,8 @@ const TextImageSection = forwardRef(({
     const [imageError, setImageError] = useState<string>('');
 
     // Refs to access child components' validation functions
-    const longTextSectionRef = useRef(null);
-    const imageSectionRef = useRef(null);
+    const longTextSectionRef = useRef<SectionRef>(null);
+    const imageSectionRef = useRef<SectionRef>(null);
 
     // Update the local state if the `initialValue` prop changes
     useEffect(() => {
@@ -39,7 +43,7 @@ const TextImageSection = forwardRef(({
     const handleImageChange = (imageData: { imageUrl: string; altText: string }) => {
         setImageUrl(imageData.imageUrl);
         setAltText(imageData.altText);
-        setTextError(false);
+        setTextError('');
         onChange({
             text: text,
             imageUrl: imageData.imageUrl,
@@ -49,9 +53,9 @@ const TextImageSection = forwardRef(({
 
     const handleContentChange = (contentData: { text: string }) => {
         setContentText(contentData.text);
-        setTextError(false);
+        setTextError('');
         onChange({
-            text: contentData.value,
+            text: contentData.text,
             imageUrl: imageUrl,
             altText: altText,
         });
@@ -98,14 +102,14 @@ const TextImageSection = forwardRef(({
                 <LongTextSection
                     text={text}
                     onChange={handleContentChange}
-                    isInvalid={textError}
+                    isInvalid={textError !== ''}
                     ref={longTextSectionRef}
                 />
                 <ImageSection
                     imageUrl={imageUrl}
                     altText={altText}
                     onChange={handleImageChange}
-                    isInvalid={imageError}
+                    isInvalid={imageError !== ''}
                     ref={imageSectionRef}
                 />
             </Form.Group>

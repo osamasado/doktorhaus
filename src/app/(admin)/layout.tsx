@@ -12,7 +12,7 @@ export default async function AdminLayout({ children }: AdminLayoutProps) {
     const cook = await cookies();
     const authToken = cook.get('authToken')?.value;
     const userRole = cook.get('userRole')?.value;
-    if (!authToken) {
+    if (!authToken || !userRole) {
         redirect('/login');
     }
 

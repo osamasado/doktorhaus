@@ -37,7 +37,7 @@ export async function createOrUpdateSession(userId: number) {
                 path: '/',
             });
 
-            cookieStore.set('userRole', user.role, {
+            cookieStore.set('userRole', user?.role ?? 'guest', {
                 httpOnly: true,
                 secure: process.env.NODE_ENV === 'production',
                 sameSite: 'lax',
@@ -69,7 +69,7 @@ export async function createOrUpdateSession(userId: number) {
         path: '/',
     });
 
-    cookieStore.set('userRole', user.role, {
+    cookieStore.set('userRole',user?.role ?? 'guest', {
         httpOnly: true,
         secure: true,
         sameSite: 'lax',

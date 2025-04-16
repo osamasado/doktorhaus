@@ -50,8 +50,16 @@ export type SectionContent =
     | DynamicSliderSectionContent
     | ServiceSectionContent;
 
+export interface Page {
+    id: number;
+    title: string;
+    description: string | null;
+    sections: Section[];
+    link: string;
+}
+
 export type Section = {
-    id: string;
+    id: number;
     title: string;
     type: string;
     content: SectionContent;
@@ -118,3 +126,9 @@ export type Unit = {
 
 export type UnitFormData = Omit<Unit, 'id' | 'createdAt' | 'updatedAt'>;
 
+export type ProductUnit = {
+    id: number;
+    name: string;
+    description: string | null;
+    status: string;
+};

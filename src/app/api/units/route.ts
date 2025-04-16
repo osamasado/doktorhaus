@@ -1,16 +1,23 @@
 import { NextResponse } from 'next/server';
 import prisma from "@/lib/prisma/prisma";
-import { Unit } from '@/types';
 
-export async function GET(): Promise<NextResponse<Unit[]>> {
-    const units = await prisma.unit.findMany(
-        {
+export async function GET() {
+    try {
+        const units = await prisma.unit.findMany({
             include: {
                 product: true,
             }
-        }
-    );
-    return NextResponse.json(units);
+        });
+
+        // Ensure we always return an array, even if empty
+        return NextResponse.json(units || []);
+    } catch (error) {
+        console.error('Error fetching Units:', error);
+        return NextResponse.json(
+            { error: 'Failed to fetch Units' },
+            { status: 500 }
+        );
+    }
 }
 
 export async function POST(request: Request) {

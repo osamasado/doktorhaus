@@ -52,7 +52,7 @@ const DynamicSliderSection = forwardRef(({
         setErrorSource('');
     };
 
-    const validateSlider = (): boolean => {
+    const validate = (): boolean => {
         let isValid = true;
         if (!type) {
             setErrorType('Type is required.');
@@ -70,7 +70,7 @@ const DynamicSliderSection = forwardRef(({
     };
 
     useImperativeHandle(ref, () => ({
-        validateSlider,
+        validate,
     }));
 
     return (

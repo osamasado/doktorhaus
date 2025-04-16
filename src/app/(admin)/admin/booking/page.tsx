@@ -25,13 +25,20 @@ type Booking = {
         lastName: string;
         email: string;
     };
-    status: 'PENDING' | 'CONFIRMED' | 'CANCELLED' | 'COMPLETED';
+    status: BookingStatus;
     date: string;
     notes: string | null;
     withPark: boolean;
     withGarage: boolean;
     createdAt: string;
     updatedAt: string;
+};
+
+enum BookingStatus {
+    PENDING = 'Pending',
+    CONFIRMED = 'Confirmed',
+    CANCELLED = 'Canceled',
+    COMPLETED = 'Completed'
 };
 
 
@@ -45,8 +52,8 @@ export default function BookingsPage() {
     const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
     const [saveError, setSaveError] = useState<string>('');
     const [fetchError, setFetchError] = useState<string>('');
-    const [users, setUsers] = useState<{ id: number, name: string }[]>([]);
-    const [units, setUnits] = useState<{ id: number, name: string, productTitle: string }[]>([]);
+    const [users, setUsers] = useState<{ id: number, firstName: string, lastName: string, email: string }[]>([]);
+    const [units, setUnits] = useState<{ id: number, name: string, productTitle: string, status: string }[]>([]);
     const [currentPage, setCurrentPage] = useState(1);
     const [itemsPerPage] = useState(10); // You can adjust this number
     const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
@@ -122,7 +129,7 @@ export default function BookingsPage() {
             // No active bookings for this unit
             const hasActiveBooking = bookings.some(booking =>
                 booking.unitId === unit.id &&
-                (booking.status === 'PENDING' || booking.status === 'CONFIRMED')
+                (booking.status == BookingStatus.PENDING || booking.status == BookingStatus.CONFIRMED)
             );
 
             return isUnitAvailable && !hasActiveBooking;
@@ -140,7 +147,7 @@ export default function BookingsPage() {
                 const [bookingsResponse, unitsResponse, usersResponse] = await Promise.all([
                     fetch("/api/booking"),
                     fetch("/api/units"),
-                    fetch("/api/auth/users")
+                    fetch("/api/users")
                 ]);
 
                 // Check if all responses are OK
@@ -164,10 +171,11 @@ export default function BookingsPage() {
                 // Update state
                 setBookings(bookingsData);
                 setUnits(unitsData);
-                setUsers(usersData.map(user => ({
-                    id: user.id,
-                    name: `${user.firstName} ${user.lastName} (${user.email})`
-                })));
+                setUsers(usersData);
+                // setUsers(usersData.map(user => ({
+                //     id: user.id,
+                //     name: `${user.firstName} ${user.lastName} (${user.email})`
+                // })));
 
             } catch (error) {
                 console.error("Error in fetchData:", error);
@@ -290,10 +298,10 @@ export default function BookingsPage() {
         setSelectedBooking({
             id: 0,
             unitId: 0,
-            unit: {id: 0, name: '', product: {id: 0, title: ''}},
+            unit: {id: 0, name: '', status: 'AVAILABLE', product: {id: 0, title: ''}},
             userId: 0,
             user: {id: 0, firstName: '', lastName: '', email: ''},
-            status: 'PENDING',
+            status: BookingStatus.PENDING,
             date: new Date().toISOString(),
             notes: null,
             withPark: false,
@@ -502,9 +510,9 @@ export default function BookingsPage() {
                             <td>{formatDate(booking.date)}</td>
                             <td>
                                 <Badge bg={
-                                    booking.status === 'PENDING' ? 'warning' :
-                                        booking.status === 'CONFIRMED' ? 'success' :
-                                            booking.status === 'CANCELLED' ? 'danger' : 'primary'
+                                    booking.status == BookingStatus.PENDING ? 'warning' :
+                                        booking.status == BookingStatus.CONFIRMED ? 'success' :
+                                            booking.status == BookingStatus.CANCELLED ? 'danger' : 'primary'
                                 }>
                                     {booking.status}
                                 </Badge>
@@ -592,7 +600,7 @@ export default function BookingsPage() {
                                     .filter(unit => !isEditMode || unit.id !== selectedBooking?.unitId)
                                     .map(unit => (
                                         <option key={unit.id} value={unit.id}>
-                                            {unit.name} ({unit.product.title})
+                                            {unit.name} ({unit.productTitle})
                                         </option>
                                     ))
                                 }
@@ -625,7 +633,7 @@ export default function BookingsPage() {
                                 <option value="">Select a user</option>
                                 {users.map(user => (
                                     <option key={user.id} value={user.id}>
-                                        {user.name}
+                                        {user.firstName}  {user.lastName} {user.email}
                                     </option>
                                 ))}
                             </Form.Select>
@@ -689,26 +697,26 @@ export default function BookingsPage() {
                             <Form.Label>Status</Form.Label>
                             <div className="d-flex gap-2">
                                 <Button
-                                    variant={selectedBooking?.status === 'PENDING' ? 'warning' : 'outline-warning'}
-                                    onClick={() => handleStatusChange('PENDING')}
+                                    variant={selectedBooking?.status == BookingStatus.PENDING ? 'warning' : 'outline-warning'}
+                                    onClick={() => handleStatusChange(BookingStatus.PENDING)}
                                 >
                                     Pending
                                 </Button>
                                 <Button
-                                    variant={selectedBooking?.status === 'CONFIRMED' ? 'success' : 'outline-success'}
-                                    onClick={() => handleStatusChange('CONFIRMED')}
+                                    variant={selectedBooking?.status == BookingStatus.CONFIRMED ? 'success' : 'outline-success'}
+                                    onClick={() => handleStatusChange(BookingStatus.CONFIRMED)}
                                 >
                                     Confirm
                                 </Button>
                                 <Button
-                                    variant={selectedBooking?.status === 'CANCELLED' ? 'danger' : 'outline-danger'}
-                                    onClick={() => handleStatusChange('CANCELLED')}
+                                    variant={selectedBooking?.status == BookingStatus.CANCELLED ? 'danger' : 'outline-danger'}
+                                    onClick={() => handleStatusChange(BookingStatus.CANCELLED)}
                                 >
                                     Cancel
                                 </Button>
                                 <Button
-                                    variant={selectedBooking?.status === 'COMPLETED' ? 'primary' : 'outline-primary'}
-                                    onClick={() => handleStatusChange('COMPLETED')}
+                                    variant={selectedBooking?.status == BookingStatus.COMPLETED ? 'primary' : 'outline-primary'}
+                                    onClick={() => handleStatusChange(BookingStatus.COMPLETED)}
                                 >
                                     Complete
                                 </Button>

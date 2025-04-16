@@ -8,11 +8,11 @@ import Image from 'next/image';
 
 export default function FooterForm() {
     const [isClient, setIsClient] = useState(false);
-    const [footer, setFooter] = useState({
+    const [footer, setFooter] = useState<Footer>({
         text: '',
         textColor: '#000000',
         backgroundColor: '#ffffff',
-        backgroundImage: null,
+        backgroundImage: '',
         facebookUrl: '',
         instagramUrl: '',
         twitterUrl: '',
@@ -46,12 +46,12 @@ export default function FooterForm() {
                             text: footerData.text || '',
                             textColor: footerData.textColor || '#000000',
                             backgroundColor: footerData.backgroundColor || '#ffffff',
-                            backgroundImage: footerData.backgroundImage,
+                            backgroundImage: footerData.backgroundImage || '',
                             facebookUrl: footerData.facebookUrl || '',
                             instagramUrl: footerData.instagramUrl || '',
                             twitterUrl: footerData.twitterUrl || '',
                             linkedinUrl: footerData.linkedinUrl || '',
-                            menuId: footerData.menuId,
+                            menuId: footerData.menuId || null,
                         });
                         if (footerData.backgroundImage && !footerData.backgroundImage.startsWith('blob:')) {
                             setBackgroundPreview(footerData.backgroundImage);
@@ -79,7 +79,7 @@ export default function FooterForm() {
             text: '',
             textColor: '#000000',
             backgroundColor: '#ffffff',
-            backgroundImage: null,
+            backgroundImage: '',
             facebookUrl: '',
             instagramUrl: '',
             twitterUrl: '',
@@ -172,7 +172,7 @@ export default function FooterForm() {
 
     const handelMenuIdChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
         const value = e.target.value ? Number(e.target.value) : null;
-        setFooter(prev => ({...prev, menuId: value})); // Fixed: Now updating menuId instead of linkedinUrl
+        setFooter(prev => ({...prev, menuId: value}));
     }
     // Handle background image selection
     const handleBackgroundImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {

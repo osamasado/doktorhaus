@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 
 import { notFound } from 'next/navigation';
 import { getPageBySlug } from '@/lib/controllers/pageController';
-import SectionRenderer from "@/components/frontend/SectionRenderer";
+import {SectionRendererComponent } from "@/components/frontend/SectionRenderer";
 import processSection from "@/utils/sectionProcessor";
 
 interface PageParams {
@@ -46,7 +46,7 @@ export default async function Page({ params }: PageParams) {
                 if (!processedSection) return null;
 
                 return (
-                    <SectionRenderer
+                    <SectionRendererComponent
                         key={`section-${index}-${section.id || section.type}`}
                         section={processedSection}
                     />

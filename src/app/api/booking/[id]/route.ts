@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import prisma from "@/lib/prisma/prisma";
 
-export async function DELETE(request: Request, { params }: { params: { id: string } }) {
+export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
     try {
         // Extract the ID from the URL parameters
         const { id } = await params;
@@ -51,7 +51,7 @@ export async function DELETE(request: Request, { params }: { params: { id: strin
 
 export async function PUT(
     request: Request,
-    { params }: { params: { id: string } }
+    { params }: { params: Promise<{ id: string }> }
 ) {
     const { id } = await params;
     const bookingId = parseInt(id);
@@ -148,53 +148,6 @@ export async function PUT(
         console.error('Error updating booking:', error);
         return NextResponse.json(
             { error: 'Failed to update booking' },
-            { status: 500 }
-        );
-    }
-}
-
-export async function GET(
-    request: Request,
-    { params }: { params: { id: string } }
-) {
-    try {
-        const { id } = await params;
-        const bookingId = parseInt(id);
-        if (isNaN(bookingId)) {
-            return NextResponse.json(
-                { error: 'Invalid booking ID' },
-                { status: 400 }
-            );
-        }
-
-        // Fetch booking with all related data
-        const booking = await prisma.booking.findUnique({
-            where: { id: bookingId },
-            include: {
-                unit: {
-                    include: {
-                        product: true,
-                    },
-                },
-                user: true,
-                history: {
-                    orderBy: { changedAt: 'desc' },
-                },
-            },
-        });
-
-        if (!booking) {
-            return NextResponse.json(
-                { error: 'Booking not found' },
-                { status: 404 }
-            );
-        }
-
-        return NextResponse.json(booking);
-    } catch (error) {
-        console.error('Error fetching booking:', error);
-        return NextResponse.json(
-            { error: 'Internal server error' },
             { status: 500 }
         );
     }

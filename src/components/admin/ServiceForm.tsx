@@ -3,7 +3,6 @@
 import React, { useState, useImperativeHandle, forwardRef } from 'react';
 import { Form } from 'react-bootstrap';
 import { Service } from '@/lib/types';
-import { v4 as uuidv4 } from 'uuid';
 import {RichTextEditor} from '@/components/admin/index';
 import Image from 'next/image'
 
@@ -14,12 +13,12 @@ interface ServiceFormProps {
 
 const ServiceForm = forwardRef(({ initialService, onSubmit }: ServiceFormProps, ref) => {
     const [service, setService] = useState<Service>(initialService || {
+        id: 0,
         title: '',
         shortDescription: '',
         longDescription: '',
         imageUrl: '',
         imageAltText: '',
-        // ... other default values
     });
     const [title, setTitle] = useState<string>(service?.title || '');
     const [shortDescription, setShortDescription] = useState<string>(service?.shortDescription || '');
@@ -30,13 +29,13 @@ const ServiceForm = forwardRef(({ initialService, onSubmit }: ServiceFormProps, 
 
 
     // Handle title change
-    const handleTitleChange = (e) => {
+    const handleTitleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         setTitle(e.target.value);
         setErrors((prev) => ({ ...prev, title: '' }));
     };
 
     // Handle short Description change
-    const handleShortDescriptionChange = (e) => {
+    const handleShortDescriptionChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         setShortDescription(e.target.value);
         setErrors((prev) => ({ ...prev, shortDescription: '' }));
     };
@@ -92,7 +91,7 @@ const ServiceForm = forwardRef(({ initialService, onSubmit }: ServiceFormProps, 
         validateAndSubmit: () => {
             const isMainFormValid = validateServiceForm();
             if (isMainFormValid) {
-                service.id = initialService? initialService.id : uuidv4();
+                service.id = initialService? initialService.id : 0;
                 service.title = title;
                 service.shortDescription = shortDescription;
                 service.longDescription = longDescription;
@@ -162,7 +161,8 @@ const ServiceForm = forwardRef(({ initialService, onSubmit }: ServiceFormProps, 
                     type="file"
                     accept="image/*"
                     onChange={(e) => {
-                        const file = e.target.files?.[0];
+                        const target = e.target as HTMLInputElement;
+                        const file = target.files?.[0];
                         if (file) {
                             handleImageChange(file);
                         }
@@ -178,7 +178,7 @@ const ServiceForm = forwardRef(({ initialService, onSubmit }: ServiceFormProps, 
                     <div className="mt-3">
                         <Image
                             src={imageUrl}
-                            alt={altText || 'Uploaded'}
+                            alt={title || 'Uploaded'}
                             style={{
                                 width: '10%',
                                 height: 'auto',

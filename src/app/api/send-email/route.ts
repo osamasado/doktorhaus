@@ -18,8 +18,8 @@ export async function POST(request: Request) {
                 { status: 400 }
             );
         }
-        const from = process.env.EMAIL_INFO;
-        const adminEmail = process.env.EMAIL_ADMIN; // Make sure to add this to your .env
+        const from = process.env.EMAIL_INFO || 'info@doktorhaus-gmbh.de';
+        const adminEmail = process.env.EMAIL_ADMIN || 'admin@doktorhaus-gmbh.de'; // Make sure to add this to your .env
 
         // Send email to customer
         const customerEmailPromise = resend.emails.send({
@@ -49,6 +49,7 @@ export async function POST(request: Request) {
                 customerEmail: to
             }),
         });
+
 
         // Wait for both emails to be sent
         const [customerResult, adminResult] = await Promise.all([

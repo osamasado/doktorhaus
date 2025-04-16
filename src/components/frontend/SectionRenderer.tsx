@@ -1,43 +1,62 @@
-'use client';
-
-import { Section } from '@/types/sections';
+// components/frontend/SectionRenderer.tsx
 import dynamic from 'next/dynamic';
+import type {
+    Section,
+    SliderSection,
+    SimpleTextSection,
+    LongTextSection,
+    ImageSection,
+    TextImageSection,
+    ServicesSection,
+} from '@/lib/types/sections';
 
-const componentMap: Record<Section['type'], React.ComponentType<Section>> = {
-    DYNAMIC_SLIDER: dynamic(() => import('./SliderSection'), {
-        ssr: false,
-        loading: () => <div className="text-center">
-            <div className="animate-pulse space-y-4">
-                {/* Title placeholder */}
-                <div className="h-10 bg-gray-200 rounded w-1/2 mx-auto"></div>
+// Create a union of all section types
+type AnySection =
+    | SliderSection
+    | SimpleTextSection
+    | LongTextSection
+    | ImageSection
+    | TextImageSection
+    | ServicesSection;
 
-                {/* Description placeholder */}
-                <div className="h-5 bg-gray-200 rounded w-3/4 mx-auto"></div>
-
-                {/* Sections placeholder */}
-                {[...Array(3)].map((_, i) => (
-                    <div key={i} className="space-y-2">
-                        <div className="h-7 bg-gray-200 rounded w-1/3 mx-auto"></div>
-                        <div className="h-20 bg-gray-200 rounded w-full"></div>
-                    </div>
-                ))}
-            </div>
-        </div>
-    }),
-    SIMPLE_TEXT: dynamic(() => import('./SimpleTextSection')),
-    LONG_TEXT: dynamic(() => import('./LongTextSection')),
-    SERVICES_SECTION: dynamic(() => import('./ServicesSection')),
-    IMAGE: dynamic(() => import('./ImageSection')),
-    TEXT_IMAGE: dynamic(() => import('./TextImageSection')),
-    IMAGE_TEXT: dynamic(() => import('./TextImageSection')),
-};
-
-export default function SectionRenderer({ section }: { section: Section }) {
-    const Component = componentMap[section.type];
-    if (!Component) {
-        console.warn(`No component found for section type: ${section.type}`);
-        return null;
+// Helper function to assert the correct props type
+function renderSectionComponent(section: AnySection) {
+    switch (section.type) {
+        case 'DYNAMIC_SLIDER': {
+            const Component = dynamic(() => import('./SliderSectionComponent'));
+            return <Component {...section} />;
+        }
+        case 'SIMPLE_TEXT': {
+            const Component = dynamic(() => import('./SimpleTextSectionComponent'));
+            return <Component {...section} />;
+        }
+        case 'LONG_TEXT': {
+            const Component = dynamic(() => import('./LongTextSectionComponent'));
+            return <Component {...section} />;
+        }
+        case 'IMAGE': {
+            const Component = dynamic(() => import('./ImageSectionComponent'));
+            return <Component {...section} />;
+        }
+        case 'TEXT_IMAGE':
+        case 'IMAGE_TEXT': {
+            const Component = dynamic(() => import('./TextImageSectionComponent'));
+            return <Component {...section} />;
+        }
+        case 'SERVICES_SECTION': {
+            const Component = dynamic(() => import('./ServicesSectionComponent'));
+            return <Component {...section} />;
+        }
+        default: {
+            return null;
+        }
     }
-
-    return <Component {...section} />;
 }
+
+interface SectionRendererProps {
+    section: Section;
+}
+
+export const SectionRendererComponent: React.FC<SectionRendererProps> = ({ section }) => {
+    return renderSectionComponent(section as AnySection);
+};

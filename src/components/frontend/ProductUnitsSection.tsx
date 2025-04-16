@@ -8,7 +8,7 @@ import { useRouter } from 'next/navigation';
 interface ProductUnit {
     id: string | number;
     name: string;
-    description: string;
+    description: string | null;
     status: "AVAILABLE" | "UNAVAILABLE" | string;
 }
 

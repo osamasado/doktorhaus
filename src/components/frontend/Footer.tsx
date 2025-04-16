@@ -15,7 +15,7 @@ const Footer = () => {
         socialLinks,
         menuItems,
         contactInfo
-    } = footer;
+    } = footer || {};
 
     return (
         <footer

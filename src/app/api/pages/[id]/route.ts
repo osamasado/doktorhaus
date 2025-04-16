@@ -1,5 +1,6 @@
 import {NextResponse} from "next/server";
 import prisma from "@/lib/prisma/prisma";
+import {Section} from "@/lib/types";
 
 export async function GET(request: Request, segmentData: { params: Promise<{ id: string }> }) {
     try {
@@ -76,7 +77,7 @@ export async function GET(request: Request, segmentData: { params: Promise<{ id:
     }
 }
 
-export async function PUT(request: Request, { params }: { params: { id: string } }) {
+export async function PUT(request: Request, { params }: { params: Promise<{ id: string }> }) {
     try {
         const {id} = await params;
         const pageId = Number(id);
@@ -110,7 +111,7 @@ export async function PUT(request: Request, { params }: { params: { id: string }
 
             // 4. Create new sections with their services
             await Promise.all(
-                sections.map(async (section) => {
+                sections.map(async (section: Section) => {
                     const sectionData = {
                         title: section.title,
                         type: section.type,
@@ -124,7 +125,7 @@ export async function PUT(request: Request, { params }: { params: { id: string }
                         data: {
                             ...sectionData,
                             // Only add services if this is a SERVICES_SECTION
-                            ...(section.type === 'SERVICES_SECTION' && section.content?.services
+                            ...(section.type === 'SERVICES_SECTION' && 'services' in section.content!
                                 ? {
                                     services: {
                                         create: section.content.services.map((service) => ({
@@ -164,14 +165,14 @@ export async function PUT(request: Request, { params }: { params: { id: string }
         return NextResponse.json(
             {
                 message: "Failed to update page",
-                error: process.env.NODE_ENV === 'development' ? error.message : null
+                error: process.env.NODE_ENV === 'development' ? error : null
             },
             { status: 500 }
         );
     }
 }
 
-export async function DELETE(request: Request, { params }: { params: { id: string } }) {
+export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
     try {
         // Extract the ID from the URL parameters
        const { id } = await params;

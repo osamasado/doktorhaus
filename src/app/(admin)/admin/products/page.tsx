@@ -7,13 +7,15 @@ import {RichTextEditor} from '@/components/admin';
 import UnitFormModal from "../../../../components/admin/UnitFormModal";
 import {FaSpinner} from "react-icons/fa";
 import Image from 'next/image';
+import {UnitFormData} from "@/lib/types";
 
+type ProductStatus = 'DRAFT' | 'CONFIRMED' | 'CLOSED';
 type Product = {
     id: number;
-    title: string;
+    title?: string;
     description: string | null;
     shortDescription: string | null;
-    productStatus: string;
+    productStatus: ProductStatus;
     sliderImage: string | null;
     images: ProductImage[];
     documents: ProductDocument[];
@@ -34,22 +36,27 @@ type ProductDocument = {
     url: string;
 };
 
+type UnitStatus = 'AVAILABLE' | 'BOOKED';
+
 type Unit = {
     id: number;
     name: string;
     description: string | null;
-    status: string;
+    status: UnitStatus;
     productId: number;
-    createdAt: string;
-    updatedAt: string;
 };
 
-const unitStatusMap = {
+const unitStatusMap: Record<UnitStatus, string> = {
     AVAILABLE: 'Available',
     BOOKED: 'Booked'
 };
 
-const productStatusMap = {
+type DocumentPreview = {
+    name: string;
+    url: string;
+};
+
+const productStatusMap: Record<ProductStatus, string> = {
     DRAFT: 'Draft',
     CONFIRMED: 'Confirmed',
     CLOSED: 'Closed'
@@ -78,8 +85,8 @@ export default function ProductsPage() {
     const [sliderImagePreview, setSliderImagePreview] = useState<string | null>(null);
     const [images, setImages] = useState<File[]>([]);
     const [documents, setDocuments] = useState<File[]>([]);
-    const [imagesPreview, setImagesPreview] = useState([]);
-    const [documentsPreview, setDocumentsPreview] = useState([]);
+    const [imagesPreview, setImagesPreview] = useState<DocumentPreview[]>([]);
+    const [documentsPreview, setDocumentsPreview] = useState<DocumentPreview[]>([]);
     const [isSavingUnit, setIsSavingUnit] = useState(false);
 
 
@@ -117,7 +124,7 @@ export default function ProductsPage() {
     };
 
     // Handle slider image selection
-    const handleSliderImageChange = (e) => {
+    const handleSliderImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (file) {
             setSliderImage(file);
@@ -126,6 +133,7 @@ export default function ProductsPage() {
     };
 
     const handleImagesChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        if (!e.target.files) return;
         const files = Array.from(e.target.files);
         const previewUrls = files.map((file) => ({
             name: file.name,
@@ -135,7 +143,8 @@ export default function ProductsPage() {
         setImagesPreview(previewUrls);
     };
 
-    const handleDocumentsChange = (e) => {
+    const handleDocumentsChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        if (!e.target.files) return;
         const files = Array.from(e.target.files);
         const previewUrls = files.map((file) => ({
             name: file.name,
@@ -157,8 +166,8 @@ export default function ProductsPage() {
         formData.append("description", selectedProduct?.description || "");
         formData.append("shortDescription", selectedProduct?.shortDescription || "");
         formData.append("productStatus", selectedProduct?.productStatus || "DRAFT");
-        formData.append("withGarage", selectedProduct?.withGarage || false);
-        formData.append("withPark", selectedProduct?.withPark || false);
+        formData.append("withGarage", (selectedProduct?.withGarage || false).toString());
+        formData.append("withPark", (selectedProduct?.withPark || false).toString());
 
         if (sliderImage) {
             formData.append("sliderImage", sliderImage);
@@ -179,7 +188,7 @@ export default function ProductsPage() {
 
             if (!response.ok) {
                 const data = await response.json();
-                setSaveError(data.message || "Failed to save product.");
+                setSaveError(data.message || "Failed to save unit.");
                 return;
             }
 
@@ -235,10 +244,9 @@ export default function ProductsPage() {
             });
 
             if (!response.ok) {
-                return NextResponse.json(
-                    { error: 'Failed to save unit' },
-                    { status: 400 }
-                );
+                const errorData = await response.json();
+                setSaveError(errorData.message || "Failed to save booking.");
+                return;
             }
 
             const savedUnit = await response.json();
@@ -403,8 +411,6 @@ export default function ProductsPage() {
             description: "",
             status: "AVAILABLE",
             productId: product.id,
-            createdAt: "",
-            updatedAt: "",
         });
         setShowUnitModal(true);
     };
@@ -418,27 +424,45 @@ export default function ProductsPage() {
         setShowUnitModal(true);
     };
 
-    const handelTitleChange = (e) => {
+    const handelTitleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const title = e.target.value;
-        setSelectedProduct((prevProduct) => ({...prevProduct, title: title}));
+        setSelectedProduct(prevProduct => {
+            if (!prevProduct) {
+                return null;
+            }
+            return { ...prevProduct, title };
+        });
         setErrors((prev) => ({...prev, title: ''}));
     };
 
-    const handelShortDescriptionChange = (e) => {
+    const handelShortDescriptionChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const description = e.target.value;
-        setSelectedProduct((prevProduct) => ({...prevProduct, shortDescription: description}));
+        setSelectedProduct(prevProduct => {
+            if (!prevProduct) {
+                return null;
+            }
+            return { ...prevProduct, shortDescription: description };
+        });
         setErrors((prev) => ({...prev, shortDescription: ''}));
     };
 
     const handleLongDescriptionChange = (content: { value: string }) => {
         const description = content.value;
-        setSelectedProduct((prevProduct) => ({...prevProduct, description: description}));
+        setSelectedProduct(prevProduct => {
+            if (!prevProduct) {
+                return null;
+            }
+            return { ...prevProduct, description };
+        });
         setErrors((prev) => ({...prev, description: ''}));
     };
 
-    const handelStatusChange = (e) => {
-        const status = e.target.value;
-        setSelectedProduct((prevProduct) => ({...prevProduct, productStatus: status}));
+    const handelStatusChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+        const status = e.target.value as ProductStatus;
+        setSelectedProduct(prevProduct => {
+            if (!prevProduct) return null;
+            return { ...prevProduct, productStatus: status };
+        });
         setErrors((prev) => ({...prev, status: ''}));
     };
 
@@ -622,10 +646,13 @@ export default function ProductsPage() {
                                             id="withPark"
                                             label="Includes Parking"
                                             checked={selectedProduct?.withPark || false}
-                                            onChange={(e) => setSelectedProduct({
-                                                ...selectedProduct,
-                                                withPark: e.target.checked
-                                            })}
+                                            onChange={(e) => {
+                                                if (!selectedProduct) return;
+                                                setSelectedProduct({
+                                                    ...selectedProduct,
+                                                    withPark: e.target.checked,
+                                                });
+                                            }}
                                             className="mb-2"
                                         />
                                         <Form.Check
@@ -633,10 +660,13 @@ export default function ProductsPage() {
                                             id="withGarage"
                                             label="Includes Garage"
                                             checked={selectedProduct?.withGarage || false}
-                                            onChange={(e) => setSelectedProduct({
-                                                ...selectedProduct,
-                                                withGarage: e.target.checked
-                                            })}
+                                            onChange={(e) => {
+                                                if (!selectedProduct) return;
+                                                setSelectedProduct({
+                                                    ...selectedProduct,
+                                                    withGarage: e.target.checked,
+                                                });
+                                            }}
                                         />
                                     </div>
                                 </Form.Group>
@@ -646,7 +676,6 @@ export default function ProductsPage() {
                                         <Form.Label>Slider Image</Form.Label>
                                         <Form.Control
                                             type="file"
-                                            rows={3}
                                             placeholder="Enter product slider Image"
                                             accept="image/*"
                                             onChange={handleSliderImageChange}
@@ -818,7 +847,7 @@ export default function ProductsPage() {
                 productId={selectedProduct?.id || 0}
                 onSave={handleSaveUnit}
                 onDelete={selectedUnit?.id ? handleDeleteUnit : undefined}
-                existingUnit={selectedUnit}
+                existingUnit={selectedUnit ?? undefined}
                 isSavingUnit={isSavingUnit}
             />
         </div>

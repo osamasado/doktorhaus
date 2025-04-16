@@ -1,20 +1,37 @@
 // types/sections.ts
+import type { JsonValue } from '@prisma/client/runtime/library';
 export type SectionType =
-    'DYNAMIC_SLIDER' |
-    'SIMPLE_TEXT' |
-    'LONG_TEXT' |
-    'IMAGE' |
-    'TEXT_IMAGE' |
-    'IMAGE_TEXT' |
-    'SERVICES_SECTION';
+    | 'DYNAMIC_SLIDER'
+    | 'SIMPLE_TEXT'
+    | 'LONG_TEXT'
+    | 'IMAGE'
+    | 'TEXT_IMAGE'
+    | 'IMAGE_TEXT'
+    | 'SERVICES_SECTION';
 
-interface BaseSection {
+export interface RawSection {
+    type: string;
+    id: number;
+    title?: string;
+    content?: JsonValue;
+    showPagination?: boolean;
+    autoplay?: boolean;
+    loop?: boolean;
+    autoplaySpeed?: number;
+    showNavigation?: boolean;
+    services?: Service[]; // Replace with proper service type
+    className?: string;
+    textAlignment?: 'left' | 'center' | 'right';
+}
+
+export interface BaseSection {
     id: string;
     type: SectionType;
     title: string;
     className?: string;
 }
 
+// Common interfaces
 export interface SlideItem {
     id: string;
     image: string;
@@ -22,17 +39,29 @@ export interface SlideItem {
     description: string;
 }
 
+export interface Service {
+    id: number;
+    title: string;
+    shortDescription: string | null;
+    longDescription: string | null;
+    imageUrl: string | null;
+    imageAltText: string | null;
+    sectionId: number;
+}
+
+// Section-specific interfaces
 export interface SliderSection extends BaseSection {
     type: 'DYNAMIC_SLIDER';
     slides: SlideItem[];
     showPagination?: boolean;
     autoplay?: boolean;
     loop?: boolean;
+    autoplaySpeed?: number;
+    showNavigation?: boolean;
 }
 
 export interface SimpleTextSection extends BaseSection {
     type: 'SIMPLE_TEXT';
-    title: string;
     content: string;
     textAlignment?: 'left' | 'center' | 'right';
 }
@@ -41,12 +70,7 @@ export interface LongTextSection extends BaseSection {
     type: 'LONG_TEXT';
     content: string;
     showReadMore?: boolean;
-}
-
-export interface ImageSectionProps {
-    title?: string;
-    imageUrl: string;
-    altText?: string;
+    textAlignment?: 'left' | 'center' | 'right';
 }
 
 export interface ImageSection extends BaseSection {
@@ -56,34 +80,13 @@ export interface ImageSection extends BaseSection {
     caption?: string;
 }
 
-export interface TextImageSectionProps {
-    title?: string;
-    content: string;
-    imageUrl: string;
-    altText: string;
-    reverse?: boolean;
-}
-
 export interface TextImageSection extends BaseSection {
-    type: 'TEXT_IMAGE';
+    type: 'TEXT_IMAGE' | 'IMAGE_TEXT';
     content: string;
     imageUrl: string;
     altText: string;
+    textAlignment?: 'left' | 'center' | 'right';
     reverse?: boolean;
-}
-
-export interface Service {
-    id: string;
-    title: string;
-    shortDescription: string;
-    longDescription: string;
-    imageUrl: string;
-    imageAltText: string;
-}
-
-export interface ServicesSectionProps {
-    title?: string;
-    slides?: Service[];
 }
 
 export interface ServicesSection extends BaseSection {
@@ -100,40 +103,10 @@ export type Section =
     | ServicesSection;
 
 
-export interface SlideItem {
-    id: string;
-    image: string;
-    title: string;
-    description: string;
-}
-
-export interface SliderSection {
-    type: string;
-    title: string;
-    slides: SlideItem[];
-}
-
-export interface SliderSectionProps {
-    title?: string;
-    slides?: SlideItem[];
-    autoplay?: boolean;
-    autoplaySpeed?: number;
-    showNavigation?: boolean;
-    showPagination?: boolean;
-}
-
 export interface ImageSlideItem {
-    id: string;
+    id: number;
     title: string;
     image: string;
-}
-
-export interface ImageSliderProps {
-    slides?: ImageSlideItem[];
-    autoplay?: boolean;
-    autoplaySpeed?: number;
-    showNavigation?: boolean;
-    showPagination?: boolean;
 }
 
 export interface Document {
@@ -148,23 +121,14 @@ export interface ProductDocumentRendererProps {
     documents: Document[];
 }
 
-export interface SimpleTextSectionProps {
-    title: string;
-    content: string;
-    textAlignment?: 'left' | 'center' | 'right';
+export interface ImageSliderProps {
+    slides: ImageSlideItem[];
+    autoplay?: boolean;
+    autoplaySpeed?: number;
+    showNavigation?: boolean;
+    showPagination?: boolean;
+    className?: string;
 }
 
-export interface LongTextSectionProps {
-    title: string;
-    content: string;
-    textAlignment?: 'left' | 'center' | 'right';
-}
-
-export type ProductUnit = {
-    id: string;
-    name: string;
-    description?: string | null;
-    status: string;
-};
 
 

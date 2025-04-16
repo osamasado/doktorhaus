@@ -2,6 +2,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { Nav } from 'react-bootstrap';
 import {
     FaTachometerAlt,
@@ -43,7 +44,7 @@ interface AdminSidebarProps {
 
 export default function AdminSidebar({ isLoggedIn, userRole }: AdminSidebarProps) {
     const router = useRouter();
-
+    const pathname = usePathname();
     // Filter links based on user role
     const filteredNavLinks = allNavLinks.filter(link =>
         !link.roles || link.roles.includes(userRole)
@@ -74,7 +75,7 @@ export default function AdminSidebar({ isLoggedIn, userRole }: AdminSidebarProps
                         key={link.id}
                         href={link.href}
                         className={`text-white d-flex align-items-center ${styles.navLink} ${
-                            router.pathname === link.href ? styles.active : ''
+                            pathname === link.href ? styles.active : ''
                         }`}
                     >
                         <link.icon className={`me-2 ${link.iconClass || ''}`} />

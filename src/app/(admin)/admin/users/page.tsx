@@ -6,7 +6,7 @@ import { BsPencilSquare, BsTrash, BsPlus } from "react-icons/bs";
 import {FaSpinner} from "react-icons/fa";
 
 type User = {
-    id: number;
+    id: string;
     username: string;
     email: string;
     firstName: string;
@@ -22,7 +22,7 @@ export default function UsersPage() {
     const [showModal, setShowModal] = useState<boolean>(false);
     const [isEditMode, setIsEditMode] = useState<boolean>(false);
     const [selectedUser, setSelectedUser] = useState<User>({
-        id: 0,
+        id: '0',
         username: '',
         email: '',
         firstName: '',
@@ -40,16 +40,25 @@ export default function UsersPage() {
         password: '',
     });
 
+    const fetchUsers = async () => {
+        const response = await fetch("/api/users");
+        const data = await response.json();
+        console.log(data);
+        setUsers(data);
+        setLoading(false);
+    };
+
     useEffect(() => {
-        fetch("/api/auth/users")
-            .then((res) => res.json())
-            .then((data) => {
-                setUsers(data);
-                setLoading(false);
-            });
+        fetchUsers();
     }, []);
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const { name, value } = e.target;
+        setSelectedUser(prev => ({ ...prev, [name]: value }));
+        setErrors((prev) => ({...prev, [name]: ''}));
+    };
+
+    const handleChangeRole = (e: React.ChangeEvent<HTMLSelectElement>) => {
         const { name, value } = e.target;
         setSelectedUser(prev => ({ ...prev, [name]: value }));
         setErrors((prev) => ({...prev, [name]: ''}));
@@ -99,8 +108,8 @@ export default function UsersPage() {
         try {
             const method = isEditMode ? "PUT" : "POST";
             const url = isEditMode
-                ? `/api/auth/users/${selectedUser?.id}`
-                : "/api/auth/users";
+                ? `/api/users/${selectedUser?.id}`
+                : "/api/users";
 
             const response = await fetch(url, {
                 method,
@@ -120,11 +129,10 @@ export default function UsersPage() {
 
             if (response.ok) {
                 const savedUser = await response.json();
-
                 if (isEditMode) {
                     setUsers((prevUsers) =>
                         prevUsers.map((user) =>
-                            user.id === savedUser.id ? savedUser : user
+                            user.id === savedUser.id.toString() ? savedUser : user
                         )
                     );
                 } else {
@@ -138,13 +146,14 @@ export default function UsersPage() {
                 setError(data.message || "Failed to save user.");
             }
         } catch (error) {
-            setError("Something went wrong.", error);
+            console.log(error);
+            setError("Something went wrong.");
         }
     };
 
-    const handleDeleteUser = async (id: number) => {
+    const handleDeleteUser = async (id: string) => {
         try {
-            const response = await fetch(`/api/auth/users/${id}`, {
+            const response = await fetch(`/api/users/${id}`, {
                 method: "DELETE",
             });
 
@@ -158,7 +167,7 @@ export default function UsersPage() {
 
     const resetForm = () => {
         setSelectedUser({
-            id: 0,
+            id: '0',
             username: '',
             email: '',
             firstName: '',
@@ -184,7 +193,9 @@ export default function UsersPage() {
     };
 
     const handleEditUser = (user: User) => {
+        user.password = '';
         console.log(user);
+        user.id = user.id.toString();
         setSelectedUser(user);
         setIsEditMode(true);
         setShowModal(true);
@@ -220,9 +231,9 @@ export default function UsersPage() {
                 </tr>
                 </thead>
                 <tbody>
-                {users.map((user) => (
-                    <tr key={user.id}>
-                        <td>{user.id}</td>
+                {users.map((user, index) => (
+                    <tr key={index + 1}>
+                        <td>{index + 1}</td>
                         <td>{user.username}</td>
                         <td>{user.email}</td>
                         <td>{user.role}</td>
@@ -326,7 +337,7 @@ export default function UsersPage() {
                             <Form.Select
                                 value={selectedUser?.role || "user"}
                                 name="role"
-                                onChange={handleChange}
+                                onChange={handleChangeRole}
                                 isInvalid={!!errors.role}
                             >
                                 <option value="super-admin">Super Admin</option>

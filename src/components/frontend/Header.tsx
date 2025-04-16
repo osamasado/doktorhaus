@@ -5,6 +5,7 @@ import { useLayout } from "@/components/providers/LayoutProvider";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
+// import {HeaderProps}  from "@/lib/types/layout/";
 
 // Import icons from react-icons (you can choose different ones if you prefer)
 import {
@@ -45,7 +46,7 @@ const Header = () => {
     const { header } = useLayout();
     const pathname = usePathname();
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-    const { sloganText, textColor, backgroundColor, logoImage, backgroundImage, menuItems } = header;
+    const { sloganText, textColor, backgroundColor, logoImage, backgroundImage, menuItems } = header || {};
 
     const toggleMobileMenu = () => {
         setMobileMenuOpen(!mobileMenuOpen);

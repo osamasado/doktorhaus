@@ -6,6 +6,9 @@ import {SectionForm, SectionTable} from '@/components/admin';
 import { Section } from '@/lib/types';
 import { useRouter } from "next/navigation";
 
+interface SectionFormRef {
+    validateAndSubmit: () => boolean; // or Promise<boolean> if async
+}
 
 const AddPageForm = () => {
     const [showSectionModal, setShowSectionModal] = useState(false);
@@ -24,7 +27,7 @@ const AddPageForm = () => {
     const [linkError, setLinkError] = useState<string>('');
 
     // Ref to access the SectionForm's validation function
-    const sectionFormRef = useRef(null);
+    const sectionFormRef = useRef<SectionFormRef>(null);
 
     // Validate the title field
     const validateTitle = () => {
@@ -72,7 +75,7 @@ const AddPageForm = () => {
     };
 
 // Function to handle section delete
-    const handleDeleteSection = (id: string) => {
+    const handleDeleteSection = (id: number) => {
         const updatedSections = sections.filter((section) => section.id !== id);
         setSections(updatedSections);
     };
@@ -114,8 +117,8 @@ const AddPageForm = () => {
                     return;
                 }
                 router.push("/admin/pages");
-            } catch (err: unknown) {
-                console.log(err.message);
+            } catch (error: unknown) {
+                console.log(error);
             }
 
         }

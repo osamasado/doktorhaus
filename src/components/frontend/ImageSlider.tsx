@@ -8,6 +8,8 @@ import 'swiper/css/pagination';
 import '@/styles/frontend/slider.css';
 import Image from "next/image";
 
+import {ImageSliderProps} from '@/lib/types/sections'
+
 export default function ImageSlider({
                                         slides = [],
                                         autoplay = true,

@@ -101,7 +101,6 @@ export default function InitializedMDXEditor({
                         )
                     })
                 ]}
-                portal
                 {...props}
                 ref={editorRef}
             />

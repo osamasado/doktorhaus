@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useImperativeHandle, forwardRef } from 'react';
 import { Form } from 'react-bootstrap';
-import { Section, SectionContent, SectionType } from '@/lib/types';
+import {Section, SectionContent, SectionType, Service} from '@/lib/types';
 import {
     SimpleTextSection,
     LongTextSection,
@@ -11,7 +11,6 @@ import {
     ImageTextSection,
     DynamicSliderSection, ServiceSection
 } from '@/components/admin/index';
-import { v4 as uuidv4 } from 'uuid';
 
 interface SectionFormProps {
     initialSection: Section | null;
@@ -19,12 +18,18 @@ interface SectionFormProps {
     onChange: (content: ({ section: Section })) => void;
 }
 
+interface SectionRef {
+    validate: () => boolean;
+}
+
 const SectionForm = forwardRef(({ initialSection, newOrder, onChange }: SectionFormProps, ref) => {
     const [section, setSection] = useState<Section>(initialSection || {
+        id: 0,
         title: '',
         type: '',
-        content: '',
-        order: newOrder
+        content: {} as SectionContent,
+        order: newOrder,
+        services: []
     });
     const [type, setSectionType] = useState<string>(section?.type || '');
     const [title, setSectionTitle] = useState<string>(section?.title || '');
@@ -33,23 +38,23 @@ const SectionForm = forwardRef(({ initialSection, newOrder, onChange }: SectionF
     const [errors, setErrors] = useState({ type: '', title: '', order: '' });
 
     // Ref to access the child form's validation function
-    const childFormRef = useRef(null);
+    const childFormRef = useRef<SectionRef>(null);
 
     // Handle type change
-    const handleTypeChange = (e) => {
+    const handleTypeChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
         const selectedType = e.target.value;
         setSectionType(selectedType);
         setErrors((prev) => ({ ...prev, type: '' }));
     };
 
     // Handle title change
-    const handleTitleChange = (e) => {
+    const handleTitleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         setSectionTitle(e.target.value);
         setErrors((prev) => ({ ...prev, title: '' }));
     };
 
     // Handle order change
-    const handleOrderChange = (e) => {
+    const handleOrderChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         setSectionOrder(Number(e.target.value));
         setErrors((prev) => ({ ...prev, order: '' }));
     };
@@ -74,8 +79,8 @@ const SectionForm = forwardRef(({ initialSection, newOrder, onChange }: SectionF
         setSectionContent({ text: content.text, imageUrl: content.imageUrl, altText: content.altText });
     };
 
-    const handleDynamicSliderChange = (content: { type: string; source: string }) => {
-        setSectionContent({type: content.type, dataSource: content.source});
+    const handleDynamicSliderChange = (content: { type: string; dataSource: string }) => {
+        setSectionContent(content);
     };
     const handleServiceSectionChange = (content: { services: Service[] }) => {
         setSectionContent({services: content.services });
@@ -126,11 +131,11 @@ const SectionForm = forwardRef(({ initialSection, newOrder, onChange }: SectionF
                 isChildFormValid = childFormRef.current.validate();
             }
             if (type === 'DYNAMIC_SLIDER' && childFormRef.current) {
-                isChildFormValid = childFormRef.current.validateSlider();
+                isChildFormValid = childFormRef.current.validate();
             }
 
             if (isMainFormValid && isChildFormValid) {
-                section.id = initialSection? initialSection.id : uuidv4();
+                section.id = initialSection? initialSection.id : 0;
                 section.type = type;
                 section.order = order;
                 section.title = title;

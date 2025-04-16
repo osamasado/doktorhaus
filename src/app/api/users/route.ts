@@ -13,7 +13,7 @@ export async function GET() {
 }
 
 // POST a new user
-export async function POST(req: NextRequest) {
+export async function POST(req: Request) {
     try {
         const userData = await req.json();
 
@@ -82,6 +82,7 @@ export async function POST(req: NextRequest) {
 
         // Return user without password
         const userWithoutPassword = {
+            id: user.id,
             username: user.username,
             firstName: userData.firstname,
             lastName: userData.lastname,

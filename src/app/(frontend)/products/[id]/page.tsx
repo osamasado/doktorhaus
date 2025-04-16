@@ -8,6 +8,8 @@ import RichTextRenderer from "@/components/frontend/RichTextRenderer";
 import ProductDocumentRenderer from "@/components/frontend/ProductDocumentRenderer";
 import React from "react";
 import ProductUnitsSection from "@/components/frontend/ProductUnitsSection";
+import {ImageSlideItem, Document} from "@/lib/types/sections";
+import {ProductUnit} from "@/lib/types";
 
 interface ProductPageParams {
     params: Promise<{ id: string }>;
@@ -17,12 +19,19 @@ interface ProductPageParams {
 export async function generateMetadata({ params }: ProductPageParams) : Promise<Metadata> {
     const { id } = await params;
 
-    const product = await getProductById(id);
-
-    return {
-        title: product?.title || 'Default Title',
-        description: product?.shortDescription || 'Default Description',
-    };
+    try {
+        const product = await getProductById(id);
+        return {
+            title: product.title || 'Default Title',
+            description: product.shortDescription || 'Default Description',
+        };
+    } catch (error) {
+        console.log(error);
+        return {
+            title: 'Default Title',
+            description: 'Default Description'
+        };
+    }
 }
 
 export default async function Page({ params }: ProductPageParams) {
@@ -38,24 +47,24 @@ export default async function Page({ params }: ProductPageParams) {
         return notFound();
     }
     const slides: ImageSlideItem[] = product.images.map(image => ({
-        id: image.id.toString(),
+        id: image.id,
         title: product.title,
         image: image.url || '/public/default/slider/default-slide.jpg'
     }));
 
 
     const documents: Document[] = product.documents.map(docs => ({
-        id: docs.id.toString(),
-        productId: docs.productId.toString(),
+        id: docs.id,
+        productId: docs.productId,
         url: docs.url,
         size: docs.size,
         type: docs.type
     }));
 
     const units: ProductUnit[] = product.units.map(unit => ({
-        id: unit.id.toString(),
+        id: unit.id,
         name: unit.name,
-        description: unit.description,
+        description: unit.description || '',
         status: unit.status
     }));
 
@@ -75,7 +84,7 @@ export default async function Page({ params }: ProductPageParams) {
 
             <section className="bg-gray-50">
                 <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <RichTextRenderer content={product.description} />
+                    <RichTextRenderer content={product.description ?? ''} />
                 </div>
             </section>
 

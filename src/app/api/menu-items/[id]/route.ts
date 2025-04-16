@@ -43,13 +43,14 @@ export async function PUT(request: Request) {
 
 export async function DELETE(
     request: Request,
-    { params }: { params: { id: string } }
+    { params }: { params: Promise<{ id: string }> }
 ) {
     try {
-        const id = parseInt(params.id);
+        const {id} = await params;
+        const menuItemId = parseInt(id);
 
         // Validate the ID
-        if (isNaN(id)) {
+        if (isNaN(menuItemId)) {
             return NextResponse.json(
                 { error: "Invalid menu item ID" },
                 { status: 400 }
@@ -58,7 +59,7 @@ export async function DELETE(
 
         // Check if the menu item exists
         const existingItem = await prisma.menuItem.findUnique({
-            where: { id },
+            where: { id: menuItemId },
         });
 
         if (!existingItem) {
@@ -86,7 +87,7 @@ export async function DELETE(
             });
         };
 
-        await deleteMenuItem(id);
+        await deleteMenuItem(menuItemId);
 
         return NextResponse.json(
             { message: "Menu item deleted successfully" },

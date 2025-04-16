@@ -10,6 +10,11 @@ interface ServiceSectionProps {
     initialServices: Service[];
     onChange: (content: { services: Service[] }) => void;
 }
+
+interface ServiceFormRef {
+    validateAndSubmit: () => boolean;
+}
+
 const ServiceSection = forwardRef(({initialServices, onChange}: ServiceSectionProps) => {
     const [services, setServices] = useState<Service[]>(initialServices || []);
     const [showServiceModal, setShowServiceModal] = useState(false);
@@ -17,11 +22,11 @@ const ServiceSection = forwardRef(({initialServices, onChange}: ServiceSectionPr
     const [isEditServiceMode, setIsEditServiceMode] = useState(false);
 
     // Ref to access the SectionForm's validation function
-    const serviceFormRef = useRef(null);
+    const serviceFormRef = useRef<ServiceFormRef>(null);
 
     const handleEditService = (serviceId: number) => {
         const selectedService = services.find((service) => service.id === serviceId);
-        setSelectedService(selectedService);
+        setSelectedService(selectedService ?? null);
         setIsEditServiceMode(true);
         setShowServiceModal(true);
     }
