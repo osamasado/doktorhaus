@@ -2,9 +2,3 @@
   command = "npm run build"
   publish = ".next"
   environment = { NODE_VERSION = "22" }
-
-[build.environment]
-  NEXT_PUBLIC_SITE_URL = "https://doktorhaus-gmbh.netlify.app"
-
-[context.production.environment]
-  NODE_ENV = "production"
