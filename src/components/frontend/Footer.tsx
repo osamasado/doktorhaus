@@ -38,7 +38,7 @@ const Footer = () => {
                     {socialLinks.facebook && (
                         <Link
                             href={socialLinks.facebook}
-                            className="hover:opacity-75 transition-opacity duration-200"
+                            className="hover:opacity-75 transition-opacity duration-200 text-white"
                             aria-label="Facebook"
                             target="_blank"
                             rel="noopener noreferrer"
@@ -49,7 +49,7 @@ const Footer = () => {
                     {socialLinks.instagram && (
                         <Link
                             href={socialLinks.instagram}
-                            className="hover:opacity-75 transition-opacity duration-200"
+                            className="hover:opacity-75 transition-opacity duration-200 text-white"
                             aria-label="Instagram"
                             target="_blank"
                             rel="noopener noreferrer"
@@ -60,7 +60,7 @@ const Footer = () => {
                     {socialLinks.twitter && (
                         <Link
                             href={socialLinks.twitter}
-                            className="hover:opacity-75 transition-opacity duration-200"
+                            className="hover:opacity-75 transition-opacity duration-200 text-white"
                             aria-label="Twitter"
                             target="_blank"
                             rel="noopener noreferrer"
@@ -71,7 +71,7 @@ const Footer = () => {
                     {socialLinks.linkedin && (
                         <Link
                             href={socialLinks.linkedin}
-                            className="hover:opacity-75 transition-opacity duration-200"
+                            className="hover:opacity-75 transition-opacity duration-200 text-white"
                             aria-label="LinkedIn"
                             target="_blank"
                             rel="noopener noreferrer"
@@ -110,7 +110,7 @@ const Footer = () => {
                         <FaPhone className="w-3 h-3 mr-1" />
                         <Link
                             href={`tel:${contactInfo.phone.replace(/\s/g, '')}`}
-                            className="hover:underline whitespace-nowrap"
+                            className="hover:underline whitespace-nowrap text-white"
                         >
                             {contactInfo.phone}
                         </Link>
@@ -121,7 +121,7 @@ const Footer = () => {
                         <FaEnvelope className="w-3 h-3 mr-1" />
                         <Link
                             href={`mailto:${contactInfo.email}`}
-                            className="hover:underline whitespace-nowrap"
+                            className="hover:underline whitespace-nowrap text-white"
                         >
                             {contactInfo.email}
                         </Link>

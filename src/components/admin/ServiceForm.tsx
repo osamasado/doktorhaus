@@ -1,197 +1,167 @@
 "use client";
 
-import React, { useState, useImperativeHandle, forwardRef } from 'react';
+import React, { useState, useImperativeHandle, forwardRef, useRef } from 'react';
 import { Form } from 'react-bootstrap';
 import { Service } from '@/lib/types';
-import {RichTextEditor} from '@/components/admin/index';
-import Image from 'next/image'
+import { RichTextEditor } from '@/components/admin/index';
+import Image from 'next/image';
 
-interface ServiceFormProps {
-    initialService: Service | null;
-    onSubmit: (content: ({ service: Service })) => void;
+interface ServiceFormRef {
+    validateAndSubmit: () => boolean;
 }
 
-const ServiceForm = forwardRef(({ initialService, onSubmit }: ServiceFormProps, ref) => {
-    const [service, setService] = useState<Service>(initialService || {
-        id: 0,
-        title: '',
-        shortDescription: '',
-        longDescription: '',
-        imageUrl: '',
-        imageAltText: '',
-    });
-    const [title, setTitle] = useState<string>(service?.title || '');
-    const [shortDescription, setShortDescription] = useState<string>(service?.shortDescription || '');
-    const [longDescription, setLongDescription] = useState<string>(service?.longDescription || '');
-    const [imageUrl, setImageUrl] = useState<string>(service?.imageUrl || '');
-    const [imageAltText, setImageAltText] = useState<string>(service?.imageAltText || '');
-    const [errors, setErrors] = useState({ title: '', shortDescription: '', longDescription: '', image: '' });
+interface ServiceFormProps {
+    initialService?: Service | null;
+    onSubmit: (content: { service: Service }) => void;
+}
 
+const ServiceForm = forwardRef<ServiceFormRef, ServiceFormProps>(
+    ({ initialService = null, onSubmit }, ref) => {
+        // Unified form state
+        const [formData, setFormData] = useState<Service>(() => ({
+            id: initialService?.id || 0,
+            title: initialService?.title || '',
+            shortDescription: initialService?.shortDescription || '',
+            longDescription: initialService?.longDescription || '',
+            imageUrl: initialService?.imageUrl || '',
+            imageAltText: initialService?.imageAltText || '',
+        }));
 
-    // Handle title change
-    const handleTitleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        setTitle(e.target.value);
-        setErrors((prev) => ({ ...prev, title: '' }));
-    };
+        const [errors, setErrors] = useState({
+            title: '',
+            shortDescription: '',
+            longDescription: '',
+            image: ''
+        });
 
-    // Handle short Description change
-    const handleShortDescriptionChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        setShortDescription(e.target.value);
-        setErrors((prev) => ({ ...prev, shortDescription: '' }));
-    };
+        const fileInputRef = useRef<HTMLInputElement>(null);
 
-    // Handle long Description change
-    const handleLongDescriptionChange = (content: { value: string }) => {
-        setLongDescription(content.value);
-        setErrors((prev) => ({ ...prev, longDescription: '' }));
-    };
-
-    const handleImageChange = (file: File) => {
-        const reader = new FileReader();
-        reader.onload = (event) => {
-            const url = event.target?.result as string;
-            setImageUrl(url);
-            setErrors((prev) => ({ ...prev, image: '' }));
+        const handleChange = (field: keyof Service, value: string) => {
+            setFormData(prev => ({ ...prev, [field]: value }));
+            setErrors(prev => ({ ...prev, [field]: '' }));
         };
-        reader.readAsDataURL(file);
-    };
 
-    const handleAltTextChange = (value: string) => {
-        setImageAltText(value);
-    };
-
-    // Validate main form fields
-    const validateServiceForm = () => {
-        let isValid = true;
-        const newErrors = { title: '', shortDescription: '', longDescription: '', image: '' };
-
-        if (!title.trim()) {
-            newErrors.title = 'Title is required.';
-            isValid = false;
-        }
-        if (!shortDescription.trim()) {
-            newErrors.shortDescription = 'Short Description is required.';
-            isValid = false;
-        }
-        if (!longDescription.trim()) {
-            newErrors.longDescription = 'Long Description is required.';
-            isValid = false;
-        }
-        // if (!imageUrl.trim()) {
-        //     newErrors.image = 'Image is required.';
-        //     isValid = false;
-        // }
-
-        setErrors(newErrors);
-        return isValid;
-    };
-
-    // Expose the validation function to the parent
-    useImperativeHandle(ref, () => ({
-        validateAndSubmit: () => {
-            const isMainFormValid = validateServiceForm();
-            if (isMainFormValid) {
-                service.id = initialService? initialService.id : 0;
-                service.title = title;
-                service.shortDescription = shortDescription;
-                service.longDescription = longDescription;
-                service.imageUrl = imageUrl;
-                service.imageAltText = imageAltText;
-                setService(service);
-                onSubmit({service});
-                return true; // Form is valid
-            } else {
-                return false; // Form has errors
+        const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+            const file = e.target.files?.[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    if (event.target?.result) {
+                        handleChange('imageUrl', event.target.result as string);
+                    }
+                };
+                reader.readAsDataURL(file);
             }
-        },
-    }));
+        };
 
-    return (
-        <Form>
-            <Form.Group controlId="formServiceTitle" className="mb-3">
-                <Form.Label>Service Title</Form.Label>
-                <Form.Control
-                    value={title}
-                    onChange={handleTitleChange}
-                    type="text"
-                    placeholder="Enter service title"
-                    isInvalid={!!errors.title}
-                />
-                <Form.Control.Feedback type="invalid">
-                    {errors.title}
-                </Form.Control.Feedback>
-            </Form.Group>
+        const validateForm = (): boolean => {
+            const newErrors = {
+                title: !formData.title ? 'Title is required' : '',
+                shortDescription: !formData.shortDescription ? 'Short description is required' : '',
+                longDescription: !formData.longDescription ? 'Long description is required' : '',
+                image: '' // Optional for now
+            };
 
-            <Form.Group controlId="formServiceShortDescription" className="mb-3">
-                <Form.Label>Short Description</Form.Label>
-                <Form.Control
-                    as="textarea"
-                    rows={3}
-                    value={shortDescription}
-                    onChange={handleShortDescriptionChange}
-                    isInvalid={!!errors.shortDescription}
-                />
-                <Form.Control.Feedback type="invalid">
-                    {errors.shortDescription !== ''}
-                </Form.Control.Feedback>
-            </Form.Group>
-            <Form.Group controlId="formServiceLongDescription" className="mb-3">
-                <Form.Label>Long Description</Form.Label>
-                <RichTextEditor
-                    markdown={longDescription}
-                    onChange={handleLongDescriptionChange}
-                    isInvalid={!!errors.longDescription}
-                />
-            </Form.Group>
+            setErrors(newErrors);
+            return !Object.values(newErrors).some(error => error);
+        };
 
-            <Form.Group controlId="formServiceAltText" className="mb-3">
-                {/* Alt Text Input */}
-                <Form.Label>Alt Text</Form.Label>
-                <Form.Control
-                    type="text"
-                    placeholder="Enter alt text for the image"
-                    value={imageAltText}
-                    onChange={(e) => handleAltTextChange(e.target.value)}
-                    className="mt-3"
-                />
-            </Form.Group>
-            <Form.Group controlId="formServiceImage" className="mb-3">
-                <Form.Label>Upload Image</Form.Label>
-                <Form.Control
-                    type="file"
-                    accept="image/*"
-                    onChange={(e) => {
-                        const target = e.target as HTMLInputElement;
-                        const file = target.files?.[0];
-                        if (file) {
-                            handleImageChange(file);
-                        }
-                    }}
-                    isInvalid={!!errors.image}
-                />
-                <Form.Control.Feedback type="invalid">
-                    {errors.image}
-                </Form.Control.Feedback>
+        useImperativeHandle(ref, () => ({
+            validateAndSubmit: () => {
+                const isValid = validateForm();
+                if (isValid) {
+                    onSubmit({ service: formData });
+                }
+                return isValid;
+            },
+        }));
 
-                {/* Display Uploaded Image */}
-                {imageUrl && (
-                    <div className="mt-3">
-                        <Image
-                            src={imageUrl}
-                            alt={title || 'Uploaded'}
-                            style={{
-                                width: '10%',
-                                height: 'auto',
-                                maxWidth: '100%'
-                            }}
-                            quality={75} // Default is 75, adjust between 1-100
-                            priority={false} // Set true if above-the-fold (affects LCP)
-                        />
-                    </div>
-                )}
-            </Form.Group>
-        </Form>
-    );
-});
+        return (
+            <Form>
+                <Form.Group controlId="formServiceTitle" className="mb-3">
+                    <Form.Label>Service Title*</Form.Label>
+                    <Form.Control
+                        value={formData.title}
+                        onChange={(e) => handleChange('title', e.target.value)}
+                        type="text"
+                        placeholder="Enter service title"
+                        isInvalid={!!errors.title}
+                    />
+                    <Form.Control.Feedback type="invalid">
+                        {errors.title}
+                    </Form.Control.Feedback>
+                </Form.Group>
+
+                <Form.Group controlId="formServiceShortDescription" className="mb-3">
+                    <Form.Label>Short Description*</Form.Label>
+                    <Form.Control
+                        as="textarea"
+                        rows={3}
+                        value={formData.shortDescription}
+                        onChange={(e) => handleChange('shortDescription', e.target.value)}
+                        isInvalid={!!errors.shortDescription}
+                    />
+                    <Form.Control.Feedback type="invalid">
+                        {errors.shortDescription}
+                    </Form.Control.Feedback>
+                </Form.Group>
+
+                <Form.Group controlId="formServiceLongDescription" className="mb-3">
+                    <Form.Label>Long Description*</Form.Label>
+                    <RichTextEditor
+                        markdown={formData.longDescription}
+                        onChange={(content) => handleChange('longDescription', content.value)}
+                    />
+                    {errors.longDescription && (
+                        <div className="invalid-feedback d-block">
+                            {errors.longDescription}
+                        </div>
+                    )}
+                </Form.Group>
+
+                <Form.Group controlId="formServiceImage" className="mb-3">
+                    <Form.Label>Image</Form.Label>
+                    <Form.Control
+                        type="file"
+                        accept="image/*"
+                        onChange={handleImageChange}
+                        ref={fileInputRef}
+                        isInvalid={!!errors.image}
+                    />
+                    <Form.Control.Feedback type="invalid">
+                        {errors.image}
+                    </Form.Control.Feedback>
+
+                    {formData.imageUrl && (
+                        <div className="mt-3">
+                            <Image
+                                src={formData.imageUrl}
+                                alt={formData.imageAltText || formData.title || 'Service image'}
+                                width={200}
+                                height={150}
+                                style={{
+                                    objectFit: 'cover',
+                                    maxWidth: '100%',
+                                    height: 'auto'
+                                }}
+                            />
+                        </div>
+                    )}
+                </Form.Group>
+
+                <Form.Group controlId="formServiceAltText" className="mb-3">
+                    <Form.Label>Image Alt Text</Form.Label>
+                    <Form.Control
+                        type="text"
+                        placeholder="Describe the image for accessibility"
+                        value={formData.imageAltText}
+                        onChange={(e) => handleChange('imageAltText', e.target.value)}
+                    />
+                </Form.Group>
+            </Form>
+        );
+    }
+);
+
 ServiceForm.displayName = 'ServiceForm';
 export default ServiceForm;
