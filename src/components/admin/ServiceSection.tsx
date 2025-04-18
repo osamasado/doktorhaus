@@ -22,7 +22,7 @@ const ServiceSection = forwardRef<ServiceSectionRef, ServiceSectionProps>(
         const [showServiceModal, setShowServiceModal] = useState(false);
         const [selectedService, setSelectedService] = useState<Service | null>(null);
         const [isEditServiceMode, setIsEditServiceMode] = useState(false);
-        const serviceFormRef = useRef<{ validateAndSubmit: () => Promise<boolean> }>(null);
+        const serviceFormRef = useRef<ServiceSectionRef>(null);
 
         // Expose methods via ref
         useImperativeHandle(ref, () => ({
