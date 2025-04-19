@@ -43,7 +43,6 @@ export default function UsersPage() {
     const fetchUsers = async () => {
         const response = await fetch("/api/users");
         const data = await response.json();
-        console.log(data);
         setUsers(data);
         setLoading(false);
     };

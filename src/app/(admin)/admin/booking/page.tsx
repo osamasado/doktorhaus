@@ -35,10 +35,29 @@ type Booking = {
 };
 
 enum BookingStatus {
-    PENDING = 'Pending',
-    CONFIRMED = 'Confirmed',
-    CANCELLED = 'Canceled',
-    COMPLETED = 'Completed'
+    PENDING = 'PENDING',
+    CONFIRMED = 'CONFIRMED',
+    CANCELLED = 'CANCELED',
+    COMPLETED = 'COMPLETED'
+};
+
+// Status color mapping
+const statusColors = {
+    [BookingStatus.PENDING]: 'warning',
+    [BookingStatus.CONFIRMED]: 'success',
+    [BookingStatus.CANCELLED]: 'danger',
+    [BookingStatus.COMPLETED]: 'primary'
+} as const;
+
+// Helper function to get display text
+const getStatusDisplayText = (status: BookingStatus): string => {
+    switch(status) {
+        case BookingStatus.PENDING: return 'Pending';
+        case BookingStatus.CONFIRMED: return 'Confirmed';
+        case BookingStatus.CANCELLED: return 'Canceled';
+        case BookingStatus.COMPLETED: return 'Completed';
+        default: return status;
+    }
 };
 
 
@@ -172,10 +191,6 @@ export default function BookingsPage() {
                 setBookings(bookingsData);
                 setUnits(unitsData);
                 setUsers(usersData);
-                // setUsers(usersData.map(user => ({
-                //     id: user.id,
-                //     name: `${user.firstName} ${user.lastName} (${user.email})`
-                // })));
 
             } catch (error) {
                 console.error("Error in fetchData:", error);
@@ -261,11 +276,10 @@ export default function BookingsPage() {
             });
 
             if (response.ok) {
-                // Update bookings list
-                setBookings(prev => prev.filter(booking => booking.id !== bookingToDelete));
-
                 // Find the deleted booking to get its unit
                 const deletedBooking = bookings.find(b => b.id === bookingToDelete);
+                // Update bookings list
+                setBookings(prev => prev.filter(booking => booking.id !== bookingToDelete));
 
                 if (deletedBooking) {
                     // Update units to mark as available
@@ -305,9 +319,7 @@ export default function BookingsPage() {
             date: new Date().toISOString(),
             notes: null,
             withPark: false,
-            withGarage: false,
-            createdAt: '',
-            updatedAt: ''
+            withGarage: false
         });
         setSaveError("");
     };
@@ -321,6 +333,7 @@ export default function BookingsPage() {
 
     // Open modal for editing an existing booking
     const handleEditBooking = (booking: Booking) => {
+        console.log(booking);
         setSelectedBooking(booking);
         setIsEditMode(true);
         setShowModal(true);
@@ -411,13 +424,14 @@ export default function BookingsPage() {
                             <Form.Label>Status</Form.Label>
                             <Form.Select
                                 value={filters.status}
-                                onChange={(e) => setFilters({...filters, status: e.target.value})}
+                                onChange={(e) => setFilters({...filters, status: e.target.value as BookingStatus})}
                             >
                                 <option value="">All Statuses</option>
-                                <option value="PENDING">Pending</option>
-                                <option value="CONFIRMED">Confirmed</option>
-                                <option value="CANCELLED">Cancelled</option>
-                                <option value="COMPLETED">Completed</option>
+                                {Object.values(BookingStatus).map(status => (
+                                    <option key={status} value={status}>
+                                        {getStatusDisplayText(status)}
+                                    </option>
+                                ))}
                             </Form.Select>
                         </Form.Group>
                     </div>
@@ -509,12 +523,8 @@ export default function BookingsPage() {
                             <td>{booking.user?.email}</td>
                             <td>{formatDate(booking.date)}</td>
                             <td>
-                                <Badge bg={
-                                    booking.status == BookingStatus.PENDING ? 'warning' :
-                                        booking.status == BookingStatus.CONFIRMED ? 'success' :
-                                            booking.status == BookingStatus.CANCELLED ? 'danger' : 'primary'
-                                }>
-                                    {booking.status}
+                                <Badge bg={statusColors[booking.status]}>
+                                    {getStatusDisplayText(booking.status)}
                                 </Badge>
                             </td>
                             <td>{booking.withPark ? <BsCheckCircle className="text-success"/> :
@@ -696,30 +706,19 @@ export default function BookingsPage() {
                         <Form.Group controlId="formStatus" className="mb-3">
                             <Form.Label>Status</Form.Label>
                             <div className="d-flex gap-2">
-                                <Button
-                                    variant={selectedBooking?.status == BookingStatus.PENDING ? 'warning' : 'outline-warning'}
-                                    onClick={() => handleStatusChange(BookingStatus.PENDING)}
-                                >
-                                    Pending
-                                </Button>
-                                <Button
-                                    variant={selectedBooking?.status == BookingStatus.CONFIRMED ? 'success' : 'outline-success'}
-                                    onClick={() => handleStatusChange(BookingStatus.CONFIRMED)}
-                                >
-                                    Confirm
-                                </Button>
-                                <Button
-                                    variant={selectedBooking?.status == BookingStatus.CANCELLED ? 'danger' : 'outline-danger'}
-                                    onClick={() => handleStatusChange(BookingStatus.CANCELLED)}
-                                >
-                                    Cancel
-                                </Button>
-                                <Button
-                                    variant={selectedBooking?.status == BookingStatus.COMPLETED ? 'primary' : 'outline-primary'}
-                                    onClick={() => handleStatusChange(BookingStatus.COMPLETED)}
-                                >
-                                    Complete
-                                </Button>
+                                {Object.values(BookingStatus).map(status => (
+                                    <Button
+                                        key={status}
+                                        variant={
+                                            selectedBooking?.status === status
+                                                ? statusColors[status]
+                                                : `outline-${statusColors[status]}`
+                                        }
+                                        onClick={() => handleStatusChange(status)}
+                                    >
+                                        {getStatusDisplayText(status)}
+                                    </Button>
+                                ))}
                             </div>
                         </Form.Group>
                     </Form>

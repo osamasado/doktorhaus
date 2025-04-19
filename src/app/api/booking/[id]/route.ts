@@ -27,9 +27,15 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
             );
         }
         await prisma.$transaction([
+            // First delete all related history records
+            prisma.bookingHistory.deleteMany({
+                where: { bookingId }
+            }),
+            // Then delete the booking
             prisma.booking.delete({
                 where: { id: bookingId }
             }),
+            // Finally update the unit status
             prisma.unit.update({
                 where: { id: existingBooking.unitId },
                 data: { status: 'AVAILABLE' }
@@ -59,6 +65,7 @@ export async function PUT(
 
         const updateData = await request.json();
 
+        console.log(updateData);
         // Validate booking ID
         if (isNaN(bookingId)) {
             return NextResponse.json(
@@ -108,7 +115,7 @@ export async function PUT(
         );
 
         // If status is being changed to CANCELLED/COMPLETED, mark unit as AVAILABLE
-        if (updateData.status === 'CANCELLED') {
+        if (newStatus === 'CANCELLED') {
             updates.push(
                 prisma.unit.update({
                     where: { id: existingBooking.unitId },
