@@ -22,6 +22,11 @@ interface SectionRef {
     validate: () => boolean;
 }
 
+interface ServiceSectionRef {
+    reset: () => void;
+    getServices: () => Service[];
+}
+
 const SectionForm = forwardRef(({ initialSection, newOrder, onChange }: SectionFormProps, ref) => {
     const [section, setSection] = useState<Section>(initialSection || {
         id: 0,
@@ -39,6 +44,7 @@ const SectionForm = forwardRef(({ initialSection, newOrder, onChange }: SectionF
 
     // Ref to access the child form's validation function
     const childFormRef = useRef<SectionRef>(null);
+    const ServiceSectionRef = useRef<ServiceSectionRef>(null);
 
     // Handle type change
     const handleTypeChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -83,6 +89,7 @@ const SectionForm = forwardRef(({ initialSection, newOrder, onChange }: SectionF
         setSectionContent(content);
     };
     const handleServiceSectionChange = (content: { services: Service[] }) => {
+        console.log('content.services: ',content.services);
         setSectionContent({services: content.services });
     };
 
@@ -239,7 +246,7 @@ const SectionForm = forwardRef(({ initialSection, newOrder, onChange }: SectionF
                 <ServiceSection
                     initialServices={(content as { services: Service[] })?.services || []}
                     onChange={handleServiceSectionChange}
-                    ref={childFormRef}
+                    ref={ServiceSectionRef}
                 />
             )}
         </Form>

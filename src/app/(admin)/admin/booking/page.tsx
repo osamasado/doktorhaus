@@ -30,8 +30,6 @@ type Booking = {
     notes: string | null;
     withPark: boolean;
     withGarage: boolean;
-    createdAt: string;
-    updatedAt: string;
 };
 
 enum BookingStatus {

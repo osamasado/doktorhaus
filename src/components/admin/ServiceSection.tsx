@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, forwardRef, useRef, useImperativeHandle } from 'react';
+import React, { useState, forwardRef, useRef, useImperativeHandle  } from 'react';
 import { BsPencilSquare, BsTrash } from "react-icons/bs";
 import { Service } from "@/lib/types";
 import { Button, Table, Modal } from "react-bootstrap";
@@ -11,28 +11,28 @@ interface ServiceSectionProps {
     onChange: (content: { services: Service[] }) => void;
 }
 
-export interface ServiceSectionRef {
-    // Add any methods you want to expose via ref
-    validateAndSubmit: () => Promise<boolean>;
+interface ServiceFormRef {
+    validateAndSubmit: () => boolean;
+}
+
+interface ServiceSectionRef {
+    reset: () => void;
+    getServices: () => Service[];
 }
 
 const ServiceSection = forwardRef<ServiceSectionRef, ServiceSectionProps>(
     ({ initialServices = [], onChange }, ref) => {
-        const [services, setServices] = useState<Service[]>(initialServices);
+        const [services, setServices] = useState<Service[]>(initialServices || []);
         const [showServiceModal, setShowServiceModal] = useState(false);
         const [selectedService, setSelectedService] = useState<Service | null>(null);
         const [isEditServiceMode, setIsEditServiceMode] = useState(false);
-        const serviceFormRef = useRef<ServiceSectionRef>(null);
+        const serviceFormRef = useRef<ServiceFormRef>(null);
 
-        // Expose methods via ref
         useImperativeHandle(ref, () => ({
-            validateAndSubmit: async () => {
-                if (serviceFormRef.current) {
-                    return await serviceFormRef.current.validateAndSubmit();
-                }
-                return false;
-            }
+            reset: () => setServices(initialServices),
+            getServices: () => services
         }));
+
 
         const handleEditService = (serviceId: number) => {
             const selectedService = services.find((service) => service.id === serviceId);
@@ -99,7 +99,7 @@ const ServiceSection = forwardRef<ServiceSectionRef, ServiceSectionProps>(
                     </thead>
                     <tbody>
                     {services.map((service, index) => (
-                        <tr key={service.id || index}>
+                        <tr key={index +1}>
                             <td>{index + 1}</td>
                             <td>{service.title}</td>
                             <td>{service.shortDescription}</td>
